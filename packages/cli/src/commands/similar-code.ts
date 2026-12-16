@@ -1,7 +1,7 @@
 import { resolve, basename } from 'path';
 import { readFile } from 'fs/promises';
 import type { Graph } from '@caiquebrito/nodum-core';
-import { findSimilarCode } from '@caiquebrito/nodum-core';
+import { findComparableNode, findSimilarCode } from '@caiquebrito/nodum-core';
 
 export interface SimilarCodeOptions {
   json?: boolean;
@@ -11,7 +11,7 @@ export interface SimilarCodeOptions {
 
 export async function similarCodeCommand(
   projectPath: string,
-  nodeId: string,
+  nodeRef: string,
   nodumDataDir: string,
   options: SimilarCodeOptions = {},
 ): Promise<void> {
@@ -25,15 +25,15 @@ export async function similarCodeCommand(
     throw new Error(`No synced graph found for "${projectName}". Run \`nodum sync\` first.`);
   }
 
-  const node = graph.nodes.find(n => n.id === nodeId);
-  const result = findSimilarCode(graph, nodeId, { threshold: options.threshold, limit: options.limit });
+  const node = findComparableNode(graph, nodeRef);
+  const result = findSimilarCode(graph, node.id, { threshold: options.threshold, limit: options.limit });
 
   if (options.json) {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
 
-  const label = node?.label ?? nodeId;
+  const label = node.label;
 
   if (result.matches.length === 0) {
     console.log(`✅ No similar code found for ${label} (threshold ${result.threshold})`);

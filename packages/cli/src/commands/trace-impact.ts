@@ -1,7 +1,7 @@
 import { resolve, basename } from 'path';
 import { readFile } from 'fs/promises';
 import type { Graph } from '@caiquebrito/nodum-core';
-import { traceImpact } from '@caiquebrito/nodum-core';
+import { findNode, traceImpact } from '@caiquebrito/nodum-core';
 
 export interface TraceImpactOptions {
   json?: boolean;
@@ -10,7 +10,7 @@ export interface TraceImpactOptions {
 
 export async function traceImpactCommand(
   projectPath: string,
-  nodeId: string,
+  nodeRef: string,
   nodumDataDir: string,
   options: TraceImpactOptions = {},
 ): Promise<void> {
@@ -24,12 +24,9 @@ export async function traceImpactCommand(
     throw new Error(`No synced graph found for "${projectName}". Run \`nodum sync\` first.`);
   }
 
-  const node = graph.nodes.find(n => n.id === nodeId);
-  if (!node) {
-    throw new Error(`Node not found: ${nodeId}`);
-  }
+  const node = findNode(graph, nodeRef);
 
-  const impacted = traceImpact(graph, nodeId, { maxDepth: options.maxDepth });
+  const impacted = traceImpact(graph, node.id, { maxDepth: options.maxDepth });
 
   if (options.json) {
     console.log(JSON.stringify(impacted, null, 2));

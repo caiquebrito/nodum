@@ -38,11 +38,17 @@ describe("similarCodeCommand", () => {
   });
 
   it("prints a clear 'no similar code' message when there's no match", async () => {
+    readFileMock.mockResolvedValue(JSON.stringify({ ...graphWithDuplicates, nodes: graphWithDuplicates.nodes.slice(0, 1) }));
     const { similarCodeCommand } = await import("./similar-code.js");
-    await similarCodeCommand("proj", "nonexistent", "/tmp/.nodum", {});
+    await similarCodeCommand("proj", "validateUserInput", "/tmp/.nodum", {});
 
     const allLogs = (console.log as any).mock.calls.map((c: unknown[]) => c[0]).join("\n");
     expect(allLogs).toContain("No similar code found");
+  });
+
+  it("rejects an unknown node instead of reporting no similar code", async () => {
+    const { similarCodeCommand } = await import("./similar-code.js");
+    await expect(similarCodeCommand("proj", "nonexistent", "/tmp/.nodum", {})).rejects.toThrow("Node not found: nonexistent");
   });
 
   it("--json prints the raw SimilarCodeResult object", async () => {

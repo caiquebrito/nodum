@@ -74,6 +74,7 @@ export { detectDuplicates } from './analyzer/duplication.js';
 export type { DuplicateGroup } from './analyzer/duplication.js';
 
 export { traceImpact } from './analyzer/impact.js';
+export { findNode, findComparableNode } from './analyzer/find-node.js';
 export type { ImpactedFile, TraceImpactOptions } from './analyzer/impact.js';
 
 export { findBottlenecks } from './analyzer/bottlenecks.js';
