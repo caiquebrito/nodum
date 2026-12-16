@@ -47,7 +47,7 @@ Don't guess — four real, already-built ways to check, cheapest first:
    this speculatively; it's gated to `.github/workflows/benchmark-accuracy.yml`'s nightly/manual
    schedule for a reason (real spend).
 
-4. **Does nodum help at all?** `npx tsx benchmarks/ab/run.ts --work <empty dir>` runs the same tasks in
+4. **Does nodum help at all?** `npm run compare` runs the same tasks in
    Claude Code with and without nodum (spec 083). It spends the user's own plan usage, so ask first.
 
 **Rule:** a change to ranking/retrieval logic doesn't ship without a before/after from #1 in its
@@ -57,11 +57,13 @@ before/after.
 ### Current plan
 
 Current published release: **v2.19.1** (all five lockstep packages — `core`, `cli`, `mcp`,
-`query`, `server`). 86 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
+`query`, `server`). 87 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
 the Kotlin `expect`/`actual` arc (055/075-077), `packages/server` auth (078), cross-language
 duplication research (079), the `nodum-query` install fix (081), and the local decision log (082)
 are all closed — see `docs/development/ROADMAP.md`'s "✅ Shipped" section for the full account.
 v2.19.0 shipped Dart/Flutter (080), the with/without comparison (083), `nodum metrics --share` (084) and
-TypeScript import links (085). Next measurement: repeat the 083 comparison on the fixed version.
+TypeScript import links (085). Next measurement: run the comparison on
+the user's own repos with `npm run compare` (086), following `docs/guides/COMPARE.md`. Nodum's repo is
+public: never commit another project's name, tasks or results here.
 `docs/development/refined/` is empty: re-derive the next item from
 `docs/development/ROADMAP.md`'s own "Next" section.

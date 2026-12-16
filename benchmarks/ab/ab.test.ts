@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dependents, filesInCycles } from './tasks.js';
+import { dependents, filesInCycles, parseTasks } from './tasks.js';
 import { gradeFiles, parseAnswer } from './grade.js';
 
 describe('parseAnswer', () => {
@@ -28,5 +28,22 @@ describe('ground truth', () => {
   });
   it('lists only files on a cycle, not files leading into one', () => {
     expect(filesInCycles(graph)).toEqual(['b', 'c']);
+  });
+});
+
+describe('parseTasks', () => {
+  const parse = (tasks: unknown) => parseTasks(JSON.stringify(tasks), f => f === 'src/a.ts');
+  const task = { id: 'who-uses-a', prompt: 'Which files use a?', expectedFiles: ['src/a.ts'] };
+  it('turns a JSON task into a graded one that asks for the JSON answer line', () => {
+    const [parsed] = parse([task]);
+    expect(parsed.expected!('')).toEqual(['src/a.ts']);
+    expect(parsed.prompt).toContain('{"files": ["..."]}');
+  });
+  it('rejects mistakes before any run starts', () => {
+    expect(() => parse([])).toThrow('non-empty');
+    expect(() => parse([task, task])).toThrow('duplicate id');
+    expect(() => parse([{ ...task, id: '../x' }])).toThrow('"id"');
+    expect(() => parse([{ ...task, expectedFiles: [] }])).toThrow('expectedFiles');
+    expect(() => parse([{ ...task, expectedFiles: ['src/gone.ts'] }])).toThrow('src/gone.ts');
   });
 });

@@ -17,6 +17,7 @@
     "build": "npm run build:core && npm run build:query && npm run build:lsp && npm run build:server && npm run build:cli && npm run build:mcp",
     "dev": "npm run dev --workspaces",
     "test": "npm run test --workspaces",
+    "compare": "tsx benchmarks/ab/run.ts",
     "lint": "eslint packages --ext .ts",
     "clean": "rm -rf packages/*/dist && rm -rf dist",
     "prepare": "npm run build",

@@ -99,8 +99,10 @@ API routes, data models) used as a small, reproducible fixture.
 login and counts against its usage. Run `npm run build` first, then from the repo root:
 
 ```bash
-npx tsx benchmarks/ab/run.ts --work /tmp/nodum-ab --runs 2
+npm run compare
 ```
+
+To run it on your own repo, see [`docs/guides/COMPARE.md`](../docs/guides/COMPARE.md).
 
 ## Requirements
 
