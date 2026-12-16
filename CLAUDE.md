@@ -54,11 +54,10 @@ before/after.
 ### Current plan
 
 Current published release: **v2.18.0** (all five lockstep packages — `core`, `cli`, `mcp`,
-`query`, `server`). 82 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
+`query`, `server`). 83 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
 the Kotlin `expect`/`actual` arc (055/075-077), `packages/server` auth (078), cross-language
 duplication research (079), the `nodum-query` install fix (081), and the local decision log (082)
 are all closed — see `docs/development/ROADMAP.md`'s "✅ Shipped" section for the full account.
-`docs/development/refined/` currently holds exactly one fully-designed, not-yet-started spec:
-`080` (Dart/Flutter support — a new build-file reader plus a new tree-sitter parser). Pick that up
-next, or re-derive the next item from `docs/development/ROADMAP.md`'s own "Next" section if it's
-moved on since this was last updated.
+Dart/Flutter support (080) is merged and waiting for the next release.
+`docs/development/refined/` is empty: re-derive the next item from
+`docs/development/ROADMAP.md`'s own "Next" section.

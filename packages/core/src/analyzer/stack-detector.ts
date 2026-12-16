@@ -9,6 +9,7 @@ import {
   readDockerCompose,
   readREADME,
 } from './config-reader.js';
+import { readPubspec } from '../parser/pubspec.js';
 
 export async function detectStack(projectPath: string): Promise<ProjectAnalysis> {
   const analysis: ProjectAnalysis = {
@@ -91,6 +92,15 @@ export async function detectStack(projectPath: string): Promise<ProjectAnalysis>
     if (goMod.includes('github.com/labstack/echo')) analysis.frameworks.push('Echo');
     if (goMod.includes('github.com/gorilla/mux')) analysis.frameworks.push('Gorilla Mux');
     if (goMod.includes('gorm.io/gorm')) analysis.databases.push('GORM');
+  }
+
+  // Check Dart/Flutter
+  const pubspec = await readPubspec(projectPath);
+  if (pubspec) {
+    analysis.languages.push('Dart');
+    if (pubspec.dependencies && typeof pubspec.dependencies === 'object' && 'flutter' in pubspec.dependencies) {
+      analysis.frameworks.push('Flutter');
+    }
   }
 
   // Check Rust

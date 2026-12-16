@@ -10,7 +10,7 @@ const IGNORED_DIRS = new Set(['node_modules', '.git', 'build', '.gradle', '.idea
 // since CI YAML commonly calls a wrapper shell script that in turn invokes
 // the real one.
 const SCRIPT_EXTENSIONS = [
-  'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'py', 'kt', 'kts', 'java', 'go', 'swift', 'm', 'h', 'sh',
+  'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'py', 'kt', 'kts', 'java', 'go', 'swift', 'm', 'h', 'dart', 'sh',
 ];
 
 // A whitespace/quote-delimited token containing at least one `/` and ending
@@ -20,7 +20,7 @@ const SCRIPT_EXTENSIONS = [
 // quoting rules beyond the delimiter itself — a missed match just leaves the
 // file to today's behavior (still a dead-code candidate), which is the safe
 // direction to fail in.
-const PATH_TOKEN = /[.\w-]+(?:\/[.\w-]+)+\.(?:ts|tsx|js|jsx|mjs|cjs|py|kt|kts|java|go|swift|m|h|sh)\b/g;
+const PATH_TOKEN = /[.\w-]+(?:\/[.\w-]+)+\.(?:ts|tsx|js|jsx|mjs|cjs|py|kt|kts|java|go|swift|m|h|dart|sh)\b/g;
 
 /**
  * Recursively finds every `.yml`/`.yaml`/`.sh` file under `rootPath` —
