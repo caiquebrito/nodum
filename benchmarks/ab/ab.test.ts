@@ -1,0 +1,32 @@
+import { describe, it, expect } from 'vitest';
+import { dependents, filesInCycles } from './tasks.js';
+import { gradeFiles, parseAnswer } from './grade.js';
+
+describe('parseAnswer', () => {
+  it('takes the last JSON object and normalizes ./ prefixes', () => {
+    expect(parseAnswer('e.g. {"files": ["x"]}\nanswer:\n{"files": ["./a.ts", "b.ts"]}')).toEqual(['a.ts', 'b.ts']);
+  });
+  it('returns null when there is no answer line', () => {
+    expect(parseAnswer('It is a.ts')).toBeNull();
+  });
+});
+
+describe('gradeFiles', () => {
+  it('penalizes both missing and extra files', () => {
+    expect(gradeFiles(['a', 'b'], ['a', 'b'])).toBe(1);
+    expect(gradeFiles(['a'], ['a', 'b'])).toBeCloseTo(2 / 3);
+    expect(gradeFiles(['a', 'b', 'c', 'd'], ['a', 'b'])).toBeCloseTo(2 / 3);
+    expect(gradeFiles(null, ['a'])).toBe(0);
+  });
+});
+
+describe('ground truth', () => {
+  const graph = new Map([['a', new Set(['b'])], ['b', new Set(['c'])], ['c', new Set(['b'])], ['d', new Set<string>()]]);
+  it('separates direct from transitive dependents, excluding the target', () => {
+    expect(dependents(graph, 'c', false)).toEqual(['b']);
+    expect(dependents(graph, 'c', true)).toEqual(['a', 'b']);
+  });
+  it('lists only files on a cycle, not files leading into one', () => {
+    expect(filesInCycles(graph)).toEqual(['b', 'c']);
+  });
+});
