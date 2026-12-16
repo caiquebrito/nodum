@@ -1,5 +1,20 @@
 # @caiquebrito/nodum-mcp
 
+## 2.19.0
+
+### Minor Changes
+
+- 742469d: Dart/Flutter support (spec 080): `.dart` files are now parsed for classes, mixins, enums, extensions, functions, methods, complexity, duplicate signals and same-file `calls`. `package:` imports resolve through each package's own `pubspec.yaml`, including across packages in a monorepo; `dart:` and pub dependencies are left unresolved. Custom parsers can implement the new optional `Parser.loadImportContext()` to pass project-level configuration to `resolveImport()`.
+- 26c3922: Fix missing import links in TypeScript projects (spec 085). Imports written as `./foo.js` for a `foo.ts` source, re-exports (`export ... from`) and dynamic `import()` are now detected; before, projects using the `.js` style had no import links at all, so `trace_impact`, cycles, dead code and bottlenecks were wrong for them. **Run a full `nodum sync` once after upgrading.** Tools and commands that took only a node ID now also accept a file path or a name, and `find_similar_code` reports an unknown node as an error instead of "no similar code found".
+
+### Patch Changes
+
+- Updated dependencies [742469d]
+- Updated dependencies [7381ea4]
+- Updated dependencies [26c3922]
+  - @caiquebrito/nodum-core@2.19.0
+  - @caiquebrito/nodum-query@2.19.0
+
 ## 2.18.0
 
 ### Minor Changes
