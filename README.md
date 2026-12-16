@@ -468,7 +468,15 @@ npm install -g .
 
 86 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
-**v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
+**v2.19.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
+
+### ✅ TypeScript import links, Dart/Flutter, `metrics --share` (shipped as v2.19.0, specs `080`, `083`–`085`)
+- **085 — TypeScript import links**: projects importing `foo.ts` as `./foo.js` had no import links, so
+  `trace_impact`, cycles, dead code and bottlenecks were wrong for them. **Run a full `nodum sync` once
+  per project after upgrading.** Tools also accept a file path or name instead of only a node ID.
+- **080 — Dart/Flutter support**: `package:` imports resolve through each package's `pubspec.yaml`.
+- **084 — `nodum metrics --share`**: a usage summary you can read and choose to post; nothing is sent.
+- **083 — with/without comparison**: a benchmark of Claude Code with and without nodum.
 
 ### ✅ `packages/server` real authentication, local decision log (shipped as v2.18.0, specs `078`, `082`)
 - **078 — `packages/server` auth, built on the third look**: considered and declined twice before
@@ -662,7 +670,6 @@ npm install -g .
 - **expand_cluster tool** — on-demand cluster expansion
 - TypeScript/Node.js monorepo, 5 language parsers, MCP integration, 3D graph viewer, benchmark suite
 
-### ✅ Dart/Flutter support (spec 080, merged, ships in the next release) — see ROADMAP.md
 ### 🔮 v3.0.0 — reframed as MCP-native, not a multi-AI adapter hub
 
 The original v3.0 vision was per-provider adapters (OpenAI, Gemini, Ollama). MCP already gives
@@ -714,7 +721,7 @@ A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, and Dar
 parsing (TypeScript via the compiler API, the rest via tree-sitter).
 
 **Q: Is this production-ready?**
-A: Yes — v2.18.0 is stable and in active use. Roadmap is public, contributions welcome.
+A: Yes — v2.19.0 is stable and in active use. Roadmap is public, contributions welcome.
 
 **Q: Can I self-host the MCP server?**
 A: Not yet — local only for now. Self-hosting isn't on the near-term roadmap; the MCP server is designed to run alongside your own Claude Code session, not as a shared service.
@@ -766,4 +773,4 @@ Inspired by the need for Claude to understand entire codebases without constant 
 
 **[Get Started Now →](./docs/guides/SETUP-GUIDE.md)**
 
-**Version 2.18.0** · MIT License · No cloud, no subscriptions, no BS.
+**Version 2.19.0** · MIT License · No cloud, no subscriptions, no BS.
