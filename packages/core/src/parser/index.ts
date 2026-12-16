@@ -7,9 +7,10 @@ import { JavaParser } from './java.js';
 import { SwiftParser } from './swift.js';
 import { ObjCParser } from './objc.js';
 import { GoParser } from './go.js';
+import { DartParser } from './dart.js';
 
 export { Parser };
-export { TypeScriptParser, JavaScriptParser, PythonParser, KotlinParser, JavaParser, SwiftParser, ObjCParser, GoParser };
+export { TypeScriptParser, JavaScriptParser, PythonParser, KotlinParser, JavaParser, SwiftParser, ObjCParser, GoParser, DartParser };
 
 const parsers: Parser[] = [
   new TypeScriptParser(),
@@ -20,6 +21,7 @@ const parsers: Parser[] = [
   new SwiftParser(),
   new ObjCParser(),
   new GoParser(),
+  new DartParser(),
 ];
 
 export function selectParser(ext: string): Parser | null {

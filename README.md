@@ -141,8 +141,7 @@ and can give accurate, context-aware answers. ✨
 
 ### 📊 Scans Your Code
 - **TypeScript** (.ts, .tsx) — via the TypeScript compiler API (real resolved-type data)
-- **Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin** (.py, .java, .js/.jsx, .swift, .m/.h, .go, .kt) — via [tree-sitter](https://tree-sitter.github.io/tree-sitter/) (real AST, not regex)
-- **More coming** (Dart/Flutter — Kotlin Multiplatform `expect`/`actual` support already shipped, see Roadmap)
+- **Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, Dart** (.py, .java, .js/.jsx, .swift, .m/.h, .go, .kt, .dart) — via [tree-sitter](https://tree-sitter.github.io/tree-sitter/) (real AST, not regex)
 
 Extracts: files, functions, classes, interfaces, methods, imports, and same-file `calls` edges
 
@@ -211,10 +210,10 @@ nodum dead-code                    # Find files nothing imports
 nodum architecture                 # Check for architecture-rule violations
 nodum complexity                   # Rank functions by cyclomatic complexity
 nodum duplicates                   # Find structurally duplicated code
-nodum trace-impact <path> <id>     # Cascade of changes if you modify a node
+nodum trace-impact <path> <node>   # Cascade of changes if you modify a node
 nodum bottlenecks                  # Complexity x dependents composite ranking
 nodum explain-architecture         # Layer/dependency overview + violations
-nodum similar-code <path> <id>     # Structurally near-identical code to a node
+nodum similar-code <path> <node>   # Structurally near-identical code to a node
 nodum suggest-refactoring          # Unified suggestions from all of the above
 
 # Export & diff
@@ -229,6 +228,7 @@ nodum status
 
 # MCP tool call telemetry (spec 065)
 nodum metrics                   # Calls, latency, cache hits, truncation per tool
+nodum metrics --share           # Summary that is safe to post publicly (nothing is sent)
 
 # Local, cross-session decision log (spec 082) -- survives a lost/cleared session
 nodum note "<message>"          # Record a short, timestamped note
@@ -251,6 +251,12 @@ Everything local, nothing uploaded:
         ├── activity.md
         └── YYYY-MM-DD.md     # Daily sync logs
 ```
+
+**Sharing usage data is optional and manual.** `nodum metrics --share` prints a short summary: nodum
+and Node version, operating system, number of active days, rough project count and size, and per-tool
+call counts, speed, success rate and response size. It never includes code, search text, project
+names, file paths, dates or usernames, and nodum doesn't send it anywhere. If you choose to post it,
+the GitHub issue is public and shows your username.
 
 ### Claude Integration Features
 
@@ -374,6 +380,7 @@ Saves to `~/.nodum/projectname/`:
 | Objective-C | .m, .h | tree-sitter | imports, classes, categories/extensions, protocols, methods, C functions, same-file `calls` (incl. `self`/`super` message sends) |
 | Go | .go | tree-sitter | imports, structs, interfaces, functions, methods (incl. cross-file receiver attribution), same-file `calls` |
 | Kotlin | .kt | tree-sitter | imports, functions, classes, interfaces, enums, methods, same-file `calls` |
+| Dart | .dart | tree-sitter | imports (`package:` via `pubspec.yaml`, relative, exports, parts), classes, mixins, enums, extensions, functions, methods, same-file `calls` |
 
 Python, Java, and JavaScript migrated from line-regex to tree-sitter in v2.6.0; Swift and
 Objective-C support shipped in v2.7.0, including cross-language import resolution — a Swift
@@ -386,9 +393,13 @@ for details.
 
 ## Benchmarks
 
-`benchmarks/` measures RAG effectiveness against a small fixture project, gated in CI
-(`.github/workflows/benchmark-accuracy.yml`) — a token-efficiency or accuracy regression fails
-the build. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
+`benchmarks/ab/` compares Claude Code with and without nodum on the same tasks. See
+[spec 083](./docs/development/completed/083-value-ab-benchmark/spec.md) for the method, results and
+limits.
+
+An older suite measures a small fixture project on a nightly schedule
+(`.github/workflows/benchmark-accuracy.yml`). It needs an API key that has not been set up, so it
+has produced no results, and it does not gate merges. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
 than numbers with confidence intervals behind them; the trustworthy, up-to-date signal is the
 real per-response percentage every `search_graph` call now reports (see Token Efficiency above)
 and the per-session log at `~/.nodum/<project>/logs/metrics.jsonl`.
@@ -455,7 +466,7 @@ npm install -g .
 
 ## Roadmap
 
-82 specs shipped so far, each with real end-to-end verification against synced projects — see
+86 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 
@@ -651,7 +662,7 @@ npm install -g .
 - **expand_cluster tool** — on-demand cluster expansion
 - TypeScript/Node.js monorepo, 5 language parsers, MCP integration, 3D graph viewer, benchmark suite
 
-### 🔜 Next: Dart/Flutter support (spec 080, fully designed, not yet started) — see ROADMAP.md
+### ✅ Dart/Flutter support (spec 080, merged, ships in the next release) — see ROADMAP.md
 ### 🔮 v3.0.0 — reframed as MCP-native, not a multi-AI adapter hub
 
 The original v3.0 vision was per-provider adapters (OpenAI, Gemini, Ollama). MCP already gives
@@ -699,7 +710,7 @@ A: ~5 MB per 1000 files. Completely depends on project size.
 A: Yes. It's safe to delete anytime. Just rescan with `nodum sync` to rebuild.
 
 **Q: What languages does it support?**
-A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, and Kotlin — all real AST-based
+A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, and Dart — all real AST-based
 parsing (TypeScript via the compiler API, the rest via tree-sitter).
 
 **Q: Is this production-ready?**

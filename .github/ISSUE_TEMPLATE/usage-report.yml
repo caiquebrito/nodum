@@ -1,0 +1,25 @@
+name: Usage report
+description: Share how you use nodum, with the output of `nodum metrics --share`
+title: "Usage report"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. This issue is **public** and shows your GitHub username.
+        Please read the report before posting it.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the output of `nodum metrics --share`.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you use nodum for?
+  - type: textarea
+    id: helped
+    attributes:
+      label: Did it help? How could you tell?

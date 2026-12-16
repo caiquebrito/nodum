@@ -196,14 +196,17 @@ function extractImports(root: TSNode): string[] {
     }
   }
 
-  for (const importStmt of root.descendantsOfType('import_statement')) {
-    const source = importStmt?.childForFieldName('source');
+  // `export ... from './x'` depends on `./x` exactly as an import does; an
+  // export with no `source` is a plain local export.
+  for (const statement of root.descendantsOfType(['import_statement', 'export_statement'])) {
+    const source = statement?.childForFieldName('source');
     if (source?.type === 'string') addSpecifier(source);
   }
 
   for (const call of root.descendantsOfType('call_expression')) {
     const fn = call?.childForFieldName('function');
-    if (fn?.type !== 'identifier' || fn.text !== 'require') continue;
+    // `import` is its own node type here: a dynamic `import('./x')`.
+    if (fn?.type !== 'import' && !(fn?.type === 'identifier' && fn.text === 'require')) continue;
     const args = call!.childForFieldName('arguments');
     const firstArg = args?.namedChildren[0];
     if (firstArg?.type === 'string') addSpecifier(firstArg);

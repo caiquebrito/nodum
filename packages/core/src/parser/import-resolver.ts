@@ -1,7 +1,20 @@
 import { dirname, join, normalize } from 'path';
 import { normalizeNodeId } from '../types.js';
+import type { DartPackage } from './pubspec.js';
 
 const TS_JS_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
+
+/**
+ * TypeScript's ESM convention names the *compiled* file: `./foo.js` is how
+ * one `.ts` file imports `foo.ts` (required under `moduleResolution:
+ * nodenext`). Source files come first, as in TypeScript's own lookup, so a
+ * compiled `foo.js` sitting beside `foo.ts` doesn't take its place.
+ */
+function sourceFilesForJsSpecifier(base: string): string[] {
+  if (base.endsWith('.js')) return [`${base.slice(0, -3)}.ts`, `${base.slice(0, -3)}.tsx`];
+  if (base.endsWith('.jsx')) return [`${base.slice(0, -4)}.tsx`];
+  return [];
+}
 
 /**
  * Relative-path resolution for TypeScript/JavaScript. Bare/package
@@ -16,14 +29,12 @@ export function resolveRelativeImport(
   if (!specifier.startsWith('.')) return null;
 
   const base = normalize(join(dirname(importingFilePath), specifier));
-  const hasKnownExtension = TS_JS_EXTENSIONS.some(ext => base.endsWith(ext));
-
-  const candidates = hasKnownExtension
-    ? [base]
-    : [
-        ...TS_JS_EXTENSIONS.map(ext => `${base}${ext}`),
-        ...TS_JS_EXTENSIONS.map(ext => join(base, `index${ext}`)),
-      ];
+  const candidates = [
+    ...sourceFilesForJsSpecifier(base),
+    base,
+    ...TS_JS_EXTENSIONS.map(ext => `${base}${ext}`),
+    ...TS_JS_EXTENSIONS.map(ext => join(base, `index${ext}`)),
+  ];
 
   for (const candidate of candidates) {
     const id = normalizeNodeId(candidate, candidate, 'file');
@@ -205,6 +216,46 @@ export function resolveGoImport(
   }
 
   return [];
+}
+
+/**
+ * URI resolution for Dart's three import schemes (spec 080):
+ *
+ *  - `package:<name>/<path>` maps to `<package root>/lib/<path>`, where the
+ *    root comes from the `pubspec.yaml` declaring `<name>`. A package not
+ *    found in this project is a pub dependency and resolves to nothing —
+ *    never suffix-matched, since a same-named local file would be a false
+ *    edge. If several pubspecs declare one name, the package containing the
+ *    importing file wins.
+ *  - `dart:<lib>`, or any other scheme: the SDK, or otherwise external.
+ *  - anything else is relative to the importing file. No leading `.` is
+ *    required: `import 'src/foo.dart'` is relative in Dart.
+ */
+export function resolveDartImport(
+  specifier: string,
+  importingFilePath: string,
+  knownFilesByPath: Map<string, string>,
+  packages: DartPackage[],
+): string[] {
+  const packageUri = specifier.match(/^package:([^/]+)\/(.+)$/);
+  if (packageUri) {
+    const [, name, path] = packageUri;
+    const contains = (root: string) => root === '.' || importingFilePath.startsWith(join(root, '/'));
+    const roots = packages
+      .filter(p => p.name === name)
+      .map(p => p.root)
+      .sort((a, b) => Number(contains(b)) - Number(contains(a)) || b.length - a.length);
+    for (const root of roots) {
+      const id = knownFilesByPath.get(join(root, 'lib', path));
+      if (id) return [id];
+    }
+    return [];
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(specifier)) return [];
+
+  const id = knownFilesByPath.get(join(dirname(importingFilePath), specifier));
+  return id ? [id] : [];
 }
 
 export function resolvePythonImport(

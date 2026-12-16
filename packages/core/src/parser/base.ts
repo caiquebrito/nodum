@@ -33,7 +33,19 @@ export abstract class Parser {
     importingFilePath: string,
     knownFileIds: Set<string>,
     knownFilesByPath: Map<string, string>,
+    context?: unknown,
   ): string[];
+
+  /**
+   * Loads whatever project-level configuration `resolveImport()` needs
+   * beyond the list of known files (e.g. Dart package names, which only
+   * exist in `pubspec.yaml`). Optional. Called at most once per sync, before
+   * the first `resolveImport()` call, and only if the project has files of
+   * this language with imports to resolve; the result is passed back as
+   * `resolveImport()`'s `context`. Opaque to the caller, so a new language's
+   * build-file format never widens this interface again (spec 080).
+   */
+  loadImportContext?(projectPath: string, knownFilesByPath: Map<string, string>): Promise<unknown>;
 
   /**
    * Directory names this parser's language ecosystem conventionally

@@ -28,6 +28,23 @@ describe("resolveRelativeImport", () => {
     expect(resolveRelativeImport("src/a.ts", "./utils", knownFileIds)).toBe(fileId("src/utils/index.ts"));
   });
 
+  it("resolves TypeScript's ESM form, where the specifier names the compiled file (spec 085)", () => {
+    expect(resolveRelativeImport("src/a.ts", "./b.js", knownFileIds)).toBe(fileId("src/b.ts"));
+    expect(resolveRelativeImport("src/a.ts", "./components/Widget.js", knownFileIds)).toBe(fileId("src/components/Widget.tsx"));
+    expect(resolveRelativeImport("src/a.ts", "./components/Widget.jsx", knownFileIds)).toBe(fileId("src/components/Widget.tsx"));
+    expect(resolveRelativeImport("src/a.ts", "./utils/index.js", knownFileIds)).toBe(fileId("src/utils/index.ts"));
+  });
+
+  it("prefers the .ts source over a compiled .js beside it, and still resolves a plain .js file", () => {
+    const ids = new Set([fileId("src/b.ts"), fileId("src/b.js"), fileId("src/plain.js")]);
+    expect(resolveRelativeImport("src/a.ts", "./b.js", ids)).toBe(fileId("src/b.ts"));
+    expect(resolveRelativeImport("src/a.js", "./plain.js", ids)).toBe(fileId("src/plain.js"));
+  });
+
+  it("resolves a file whose own name contains a known extension", () => {
+    expect(resolveRelativeImport("src/a.ts", "./x.js", new Set([fileId("src/x.js.ts")]))).toBe(fileId("src/x.js.ts"));
+  });
+
   it("returns null for a bare/package specifier", () => {
     expect(resolveRelativeImport("src/a.ts", "react", knownFileIds)).toBeNull();
   });

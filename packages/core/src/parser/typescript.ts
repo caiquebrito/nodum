@@ -115,12 +115,8 @@ export class TypeScriptParser extends Parser {
     // the target file) happens later in graph-gen.ts, once every file in the
     // project is known. A single-file parse() call has no visibility into
     // the rest of the project.
-    if (ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node)) {
-      const moduleName = this.extractModuleName(node);
-      if (moduleName) {
-        imports.push(moduleName);
-      }
-    }
+    const moduleName = this.extractModuleName(node);
+    if (moduleName) imports.push(moduleName);
 
     ts.forEachChild(node, child => this.visitNode(child, nodes, edges, imports, callables, filePath, fileId));
   }
@@ -256,15 +252,23 @@ export class TypeScriptParser extends Parser {
     }
   }
 
-  private extractModuleName(node: ts.ImportDeclaration | ts.ImportEqualsDeclaration): string | null {
-    if (ts.isImportDeclaration(node)) {
-      return (node.moduleSpecifier as ts.StringLiteral)?.text || null;
-    } else if (ts.isImportEqualsDeclaration(node)) {
-      if (ts.isExternalModuleReference(node.moduleReference)) {
-        return (node.moduleReference.expression as ts.StringLiteral)?.text || null;
-      }
+  /**
+   * The module `node` pulls in, if it's any of TypeScript's import forms:
+   * `import`, `import x = require()`, `export ... from`, dynamic
+   * `import()`, or an `import('...')` type.
+   */
+  private extractModuleName(node: ts.Node): string | null {
+    let specifier: ts.Node | undefined;
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      specifier = node.moduleSpecifier;
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+      specifier = node.moduleReference.expression;
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      specifier = node.arguments[0];
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      specifier = node.argument.literal;
     }
-    return null;
+    return specifier && ts.isStringLiteralLike(specifier) ? specifier.text || null : null;
   }
 }
 

@@ -98,27 +98,21 @@ describe("summarizeMetrics", () => {
     expect(report.perTool[0].meanApproxTokens).toBeNull();
   });
 
-  it("computes cacheHitRate only over calls that reported cacheHit at all", () => {
+  it("computes both rates over successful search_graph calls, since the log omits the flags when false", () => {
     const report = summarizeMetrics([
-      metric({ tool: "search_graph", cacheHit: true }),
-      metric({ tool: "search_graph", cacheHit: false }),
-      metric({ tool: "search_graph", cacheHit: undefined }), // no opinion — excluded from the rate
+      metric({ cacheHit: true }),
+      metric({ truncated: true }),
+      metric(),
+      metric(),
+      metric({ success: false }),
     ]);
-    expect(report.perTool[0].cacheHitRate).toBe(0.5);
+    expect(report.perTool[0].cacheHitRate).toBe(0.25);
+    expect(report.perTool[0].truncationRate).toBe(0.25);
   });
 
   it("reports null cacheHitRate for a tool that never reports the field", () => {
     const report = summarizeMetrics([metric({ tool: "project_status", cacheHit: undefined })]);
     expect(report.perTool[0].cacheHitRate).toBeNull();
-  });
-
-  it("computes truncationRate only over calls that reported truncated at all", () => {
-    const report = summarizeMetrics([
-      metric({ tool: "search_graph", truncated: true }),
-      metric({ tool: "search_graph", truncated: false }),
-      metric({ tool: "search_graph", truncated: false }),
-    ]);
-    expect(report.perTool[0].truncationRate).toBeCloseTo(1 / 3);
   });
 });
 

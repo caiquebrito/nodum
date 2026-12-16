@@ -1,8 +1,6 @@
 # Nodum Roadmap
 
-**Last updated:** 2026-10-09 · **Current release:** v2.18.0 (all five packages, lockstep — spec 082's local decision log published as a minor bump across all five (`core`, `cli`, `mcp`, `query`, `server`); spec 078's `packages/server`/`packages/cli` token-auth fix published as a patch in the same cut; specs 062-071 published at v2.17.1, spec 075's `@caiquebrito/nodum-core` fix published at v2.17.2, spec 076's top-level-property fix and spec 081's `nodum-query` publish fix both published at v2.17.3; specs 072-073 published too as part of the v2.17.2 cut — private/unpublished `packages/lsp` + `packages/vscode-extension` workspaces, no npm-publish impact of their own; spec 074 closed via a documented deferral, no code; spec 077 closed via a documented re-verification, no code; spec 079 closed via a real calibration finding it not viable at a usable threshold, no code) · **Specs shipped:** 82 (`docs/development/completed/`) · **Specs fully designed, not yet started:**
-1 (`080`, `docs/development/refined/`) — the remaining "Next" item below,
-written up ahead of time so the plan survives a session boundary; not yet branched
+**Last updated:** 2026-12-16 · **Current release:** v2.18.0 (all five packages, lockstep — spec 082's local decision log published as a minor bump across all five (`core`, `cli`, `mcp`, `query`, `server`); spec 078's `packages/server`/`packages/cli` token-auth fix published as a patch in the same cut; specs 062-071 published at v2.17.1, spec 075's `@caiquebrito/nodum-core` fix published at v2.17.2, spec 076's top-level-property fix and spec 081's `nodum-query` publish fix both published at v2.17.3; specs 072-073 published too as part of the v2.17.2 cut — private/unpublished `packages/lsp` + `packages/vscode-extension` workspaces, no npm-publish impact of their own; spec 074 closed via a documented deferral, no code; spec 077 closed via a documented re-verification, no code; spec 079 closed via a real calibration finding it not viable at a usable threshold, no code) · **Specs shipped:** 86 (`docs/development/completed/`) · **Specs fully designed, not yet started:** none
 
 This roadmap tracks real shipped state, not aspiration. Every "✅ Shipped" release below has a
 matching set of specs under [`docs/development/completed/`](./completed/), each with its own
@@ -570,25 +568,37 @@ rather than held for a bigger batch:
 
 ---
 
+### Dart/Flutter support — merged, not yet released (spec `080`)
+Dart is the ninth supported language and the first with a build-file reader behind it:
+`package:` imports resolve through each package's own `pubspec.yaml`, monorepos included. The
+roadmap's open question, how to widen `Parser.resolveImport()`, was settled with an optional
+`loadImportContext()` hook, so the next language needing a build file won't touch the interface.
+Verified against `dart-lang/http` and `flutter/samples`: 1,756 of 1,756 expected import edges, none
+unexpected, and 1,780 of 1,782 classes. The vendored grammar predates some newer Dart syntax; see
+the spec's Known limitations.
+
+### With/without comparison — merged (spec `083`)
+The first direct test of whether nodum helps Claude Code. The pilot found no measurable benefit:
+20 of 20 answers correct, equal cost, and nodum used in 2 of 10 runs. It also led to
+spec 085, which found that import links were missing at the time; the full comparison needs
+repeating on the fixed version, then on larger repos and harder tasks.
+
+### `nodum metrics --share` — merged, not yet released (spec `084`)
+Prints a usage summary people can read and choose to post in a GitHub issue. Nodum sends nothing,
+and query text, project names and paths are never included. Also fixes `nodum metrics`, whose
+cache-hit and truncation rates could only ever show 100% or nothing.
+
+### Node lookup by path, TypeScript import links — merged, not yet released (spec `085`)
+TypeScript projects using the `./foo.js` import style had no import links at all, which made
+`trace_impact`, cycles, dead code and bottlenecks wrong for them. This repo went from 0 to 354 of
+354 links. Tools that took only node ids now also accept file paths and names. Still unresolved:
+`tsconfig` path aliases and imports between workspace packages by name.
+
 ## Next
 
-**One item below still has a fully-designed spec waiting in
-[`docs/development/refined/`](./refined/)** (080, written up 2026-08-19, not yet branched) — it
-names its own spec number so picking it up later means reading that spec, not re-deriving scope
-from this prose again. Every other item this section used to track (`packages/server` auth,
-Kotlin package-path matching, cross-language duplication, the local decision log) has shipped —
-see the "✅ Shipped" v2.17.3/v2.18.0 sections above.
-
-### Dart/Flutter — still its own future initiative (spec `080`, refined)
-KMP's own remaining prerequisite shipped in spec 055 (v2.12.0) — see above. Dart/Flutter is a
-separate initiative with its own real prerequisite: `pubspec.yaml` resolution — this codebase's
-first build-file reader — plus a decision on how to widen `Parser.resolveImport()`'s currently
-project-config-blind interface. Not a one-release-away item; needs its own scoped batch, same
-posture the v2.9.0 entry originally set for both KMP and Dart/Flutter together. Spec 080's own
-scoping pass found one thing worth recording ahead of implementation: `tree-sitter-wasms` (already
-a vendored dependency for every other tree-sitter-backed parser here) already includes
-`tree-sitter-dart.wasm` — the grammar doesn't need sourcing from scratch, only the same empirical
-fidelity check spec 044 did for Kotlin's grammar before committing to it.
+**[`docs/development/refined/`](./refined/) is empty**: every spec designed ahead of time has
+shipped. The entries below are deferrals, closed investigations and the v3.0.0 direction; none is a
+ready-to-start spec.
 
 ### Xcode — deferred (spec 074): no general LSP client, no MCP client
 Every other IDE the LSP arc named (Android Studio, Visual Studio, JetBrains, VS Code) has a real
@@ -959,8 +969,7 @@ implied by their absence.
   own real verification evidence.
 - [`docs/development/active/`](./active/) — specs currently in progress (branched, PR open).
 - [`docs/development/refined/`](./refined/) — specs fully designed and ready to execute, not yet
-  branched. Currently holds `080`: the one remaining "Next" item, written up in full ahead
-  of when it'll actually be picked up (Dart/Flutter). The LSP arc (071-074) is fully
+  branched. Currently empty. The LSP arc (071-074) is fully
   closed as of spec 074; the JetBrains plugin, Visual Studio shim, and Xcode are all tracked as
   deferred future work in this roadmap's own prose (the "Universal IDE reach via LSP" section and
   "Next" above), not yet given their own spec numbers.

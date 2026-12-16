@@ -137,9 +137,15 @@ program
   .command('metrics [projectPath]')
   .description('Report MCP tool call telemetry recorded during real sessions (calls, latency, cache hits, truncation)')
   .option('--json', 'Output machine-readable JSON instead of a formatted summary')
-  .action(async (projectPath: string | undefined, options: { json?: boolean }) => {
+  .option('--share', 'Print a summary of all projects that is safe to post publicly; nothing is sent')
+  .action(async (projectPath: string | undefined, options: { json?: boolean; share?: boolean }) => {
     try {
       const nodumDataDir = getNodeumDataDir();
+      if (options.share) {
+        const { shareMetricsCommand } = await import('../commands/metrics-share.js');
+        await shareMetricsCommand(nodumDataDir, getOwnVersion(), { projectPath, json: options.json });
+        return;
+      }
       const { metricsCommand } = await import('../commands/metrics.js');
       await metricsCommand(projectPath || process.cwd(), nodumDataDir, options);
     } catch (error) {
@@ -269,8 +275,8 @@ program
   });
 
 program
-  .command('trace-impact <projectPath> <nodeId>')
-  .description('Show every file transitively affected by changing a given node')
+  .command('trace-impact <projectPath> <node>')
+  .description('Show every file transitively affected by changing a given node (file path, name, or node ID)')
   .option('--json', 'Output machine-readable JSON instead of a formatted summary')
   .option('--max-depth <n>', 'Cap how many hops to report')
   .action(async (projectPath: string, nodeId: string, options: { json?: boolean; maxDepth?: string }) => {
@@ -322,8 +328,8 @@ program
   });
 
 program
-  .command('similar-code <projectPath> <nodeId>')
-  .description('Find other functions/methods structurally near-identical to a given node (exact or fuzzy match, spec 048)')
+  .command('similar-code <projectPath> <node>')
+  .description('Find other functions/methods structurally near-identical to a given one, by name or node ID (exact or fuzzy match, spec 048)')
   .option('--json', 'Output machine-readable JSON instead of a formatted summary')
   .option('--threshold <n>', 'Minimum fuzzy-match similarity (0-1, default 0.8) — exact matches always included')
   .option('--limit <n>', 'Maximum number of matches to return (default 20)')

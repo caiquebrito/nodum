@@ -203,7 +203,7 @@ server.registerTool(
     description: "Get details about a specific node (function, class, or file)",
     inputSchema: {
       project_name: z.string().describe("Project name"),
-      node_id: z.string().describe("Node ID from the graph"),
+      node_id: z.string().describe("File path relative to the project, e.g. 'src/auth/login.ts', or a function/class name, or a node ID"),
     },
   },
   withMetrics("get_node", async (args) => handleGetNode(args.project_name, args.node_id))
@@ -240,7 +240,7 @@ server.registerTool(
     description: "Find all dependencies (outgoing edges) from a node. Shows what a function/class depends on.",
     inputSchema: {
       project_name: z.string().describe("Project name"),
-      node_id: z.string().describe("Node ID to analyze"),
+      node_id: z.string().describe("File path relative to the project, e.g. 'src/auth/login.ts', or a function/class name, or a node ID"),
     },
   },
   withMetrics("get_dependencies", async (args) => handleGetDeps(args.project_name, args.node_id, "outgoing"))
@@ -252,7 +252,7 @@ server.registerTool(
     description: "Find all dependents (incoming edges) to a node. Shows what depends on a function/class.",
     inputSchema: {
       project_name: z.string().describe("Project name"),
-      node_id: z.string().describe("Node ID to analyze"),
+      node_id: z.string().describe("File path relative to the project, e.g. 'src/auth/login.ts', or a function/class name, or a node ID"),
     },
   },
   withMetrics("get_dependents", async (args) => handleGetDeps(args.project_name, args.node_id, "incoming"))
@@ -289,7 +289,7 @@ server.registerTool(
       "Show every file transitively affected by changing a given file/function/class — the cascade of changes if you modify X.",
     inputSchema: {
       project_name: z.string().describe("Project name"),
-      node_id: z.string().describe("Node ID to trace impact from"),
+      node_id: z.string().describe("File path relative to the project, e.g. 'src/auth/login.ts', or a function/class name, or a node ID"),
       max_depth: z.number().optional().describe("Optional: cap how many hops to report"),
     },
   },
@@ -328,7 +328,7 @@ server.registerTool(
       "Find other functions/methods structurally near-identical to a given node — exact structural duplicates (same normalized shape, robust to renaming) plus fuzzy near-duplicates (a MinHash-estimated structural similarity above a threshold, e.g. the same logic with a branch added or removed).",
     inputSchema: {
       project_name: z.string().describe("Project name"),
-      node_id: z.string().describe("Node ID to find similar code for"),
+      node_id: z.string().describe("Function or method name, or its node ID"),
       threshold: z
         .number()
         .optional()

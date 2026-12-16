@@ -69,12 +69,11 @@ export function summarizeMetrics(metrics: ToolCallMetric[]): MetricsReport {
       const tokensRecorded = calls
         .map((c) => c.approxTokens)
         .filter((t): t is number => t !== undefined);
-      // cacheHit/truncated only apply to tools that report them at all
-      // (search_graph) — rate is over the calls that could have set the
-      // flag, not over every call to every tool, so an unrelated tool with
-      // no such concept doesn't drag the rate toward 0.
-      const cacheEligible = calls.filter((c) => c.cacheHit !== undefined);
-      const truncationEligible = calls.filter((c) => c.truncated !== undefined);
+      // Only `search_graph` can set cacheHit/truncated, and the log writes
+      // them only when true — an absent flag on one of its successful calls
+      // means "no", not "unknown" (spec 084). A failed call returned
+      // neither a cached nor a truncated response, so it doesn't count.
+      const flaggable = tool === 'search_graph' ? calls.filter((c) => c.success) : [];
 
       return {
         tool,
@@ -85,12 +84,12 @@ export function summarizeMetrics(metrics: ToolCallMetric[]): MetricsReport {
         meanApproxTokens:
           tokensRecorded.length > 0 ? tokensRecorded.reduce((a, b) => a + b, 0) / tokensRecorded.length : null,
         cacheHitRate:
-          cacheEligible.length > 0
-            ? cacheEligible.filter((c) => c.cacheHit).length / cacheEligible.length
+          flaggable.length > 0
+            ? flaggable.filter((c) => c.cacheHit).length / flaggable.length
             : null,
         truncationRate:
-          truncationEligible.length > 0
-            ? truncationEligible.filter((c) => c.truncated).length / truncationEligible.length
+          flaggable.length > 0
+            ? flaggable.filter((c) => c.truncated).length / flaggable.length
             : null,
       };
     })

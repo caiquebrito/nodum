@@ -8,10 +8,40 @@ on:
   schedule:
     - cron: '0 6 * * *' # 06:00 UTC daily
 
+permissions:
+  contents: read
+
 jobs:
+  # GitHub disables scheduled workflows in a public repo after 60 days without
+  # repository activity. Re-enabling an already-enabled workflow is a no-op
+  # apart from restarting that countdown, so each nightly run renews the next
+  # one, with no dummy commits. Deliberately independent of `accuracy`
+  # (no `needs`): a failing benchmark must not let the schedule lapse.
+  # ci.yml and release.yml are event-driven, so the 60-day rule never applies
+  # to them; any other scheduled workflow added later needs its own call here.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Restart the 60-day inactivity countdown
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/benchmark-accuracy.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   accuracy:
     runs-on: ubuntu-latest
     steps:
+      # Without this, a missing secret only shows up as an SDK auth error
+      # buried in the benchmark log, after a full install and build.
+      - name: Check that the ANTHROPIC_API_KEY secret is set
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error title=ANTHROPIC_API_KEY is not set::Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
