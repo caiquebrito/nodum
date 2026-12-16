@@ -466,7 +466,7 @@ npm install -g .
 
 ## Roadmap
 
-86 specs shipped so far, each with real end-to-end verification against synced projects — see
+87 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.19.1** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 
@@ -687,6 +687,7 @@ See [ROADMAP.md](./docs/development/ROADMAP.md) for the full plan and the reason
 - **[Quick Start](./docs/guides/QUICKSTART.md)** — 5-minute setup
 - **[Setup Guide](./docs/guides/SETUP-GUIDE.md)** — Complete integration walkthrough
 - **[Running Nodum](./docs/guides/RUN.md)** — CLI commands and usage
+- **[Is nodum worth it on your repo?](./docs/guides/COMPARE.md)** — Compare Claude Code with and without nodum
 
 **Architecture:**
 - **[MCP Integration](./docs/architecture/MCP.md)** — MCP architecture and API

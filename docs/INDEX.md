@@ -9,6 +9,7 @@ Start here if you're new to Nodum:
 - **[Quick Start](./guides/QUICKSTART.md)** — 5-minute setup and first sync
 - **[Setup Guide](./guides/SETUP-GUIDE.md)** — Detailed installation and integration
 - **[Running Nodum](./guides/RUN.md)** — CLI commands and options
+- **[Is nodum worth it on your repo?](./guides/COMPARE.md)** — Compare Claude Code with and without nodum
 
 ## 🏗️ Architecture
 

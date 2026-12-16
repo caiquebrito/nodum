@@ -74,6 +74,28 @@ const CORE = 'packages/core/src';
 const notTest = (f: string) => !f.endsWith('.test.ts');
 const FORMAT = 'End your reply with one line of JSON listing repo-relative paths and nothing after it: {"files": ["..."]}';
 
+/**
+ * Tasks for another repo, from a JSON array of `{ id, prompt, expectedFiles }`.
+ * Everything is checked up front, so a typo fails before any usage is spent.
+ */
+export function parseTasks(json: string, fileExists: (path: string) => boolean): Task[] {
+  const raw: unknown = JSON.parse(json);
+  if (!Array.isArray(raw) || raw.length === 0) throw new Error('The tasks file must be a non-empty JSON array');
+  const ids = new Set<string>();
+  return raw.map((t, i) => {
+    const id = t?.id;
+    if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) throw new Error(`Task ${i + 1}: "id" must use only letters, numbers, - and _`);
+    if (ids.has(id)) throw new Error(`${id}: duplicate id`);
+    ids.add(id);
+    if (typeof t.prompt !== 'string' || !t.prompt.trim()) throw new Error(`${id}: "prompt" is missing`);
+    const files: unknown = t.expectedFiles;
+    if (!Array.isArray(files) || files.length === 0 || !files.every(f => typeof f === 'string')) throw new Error(`${id}: "expectedFiles" must be a non-empty list of paths`);
+    const missing = files.filter(f => !fileExists(f));
+    if (missing.length) throw new Error(`${id}: not in the repo at this commit: ${missing.join(', ')}`);
+    return { id, kind: 'files', prompt: `${t.prompt.trim()} ${FORMAT}`, expected: () => [...new Set<string>(files)] };
+  });
+}
+
 export const TASKS: Task[] = [
   {
     id: 'impact-transitive',
