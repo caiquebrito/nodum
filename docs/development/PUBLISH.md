@@ -61,9 +61,9 @@ The root `@caiquebrito/nodum` package is `"private": true` and is never publishe
     npm trust github @caiquebrito/nodum-$p --file release.yml --repo caiquebrito/nodum --env npm-production --allow-publish
   done
   ```
-- `NPM_TOKEN` repository secret — the fallback until a release has gone out through trusted publishing; delete it after that. It expires (npm caps write tokens at 90 days), and npm plans to end direct publishing with bypass-2FA tokens on 2027-02-28. An expired token makes the publish step fail with `E404 Not Found - PUT`, not an auth error: create a new token, update the secret, and re-run the failed `Release` job.
+  `npm trust` needs two-factor authentication enabled on the npm account and a normal `npm login` session; without 2FA it fails with `E403`. In use since v2.19.1, with no npm token in the workflow. If the publish step fails with `E404 Not Found - PUT`, npm didn't accept the workflow's identity: check `npm trust list <package>` against the workflow filename, repository and environment above, then re-run the failed `Release` job.
 - `RELEASE_PAT` repository secret — a fine-grained PAT (repo-scoped to `caiquebrito/nodum`, `Contents: Read and write` + `Pull requests: Read and write`), used by `release.yml` instead of the default `GITHUB_TOKEN`. Needed because GitHub's anti-recursion guard means pushes made with the default token never trigger other workflows — without this, the bot-authored "Version Packages" PR never gets a CI run and sits permanently blocked by `main`'s required `build-and-test` check, forcing an admin bypass on every release. Rotate by generating a new token and re-running `gh secret set RELEASE_PAT`.
-- `npm-production` GitHub Environment — Settings → Environments — used purely for release visibility (Deployments tab); no required reviewers by default.
+- `npm-production` GitHub Environment — Settings → Environments — gives release visibility (Deployments tab) and is part of the trusted publishing setup above, so renaming it breaks publishing. No required reviewers by default.
 - Branch protection on `main` — PR required, status checks required, no direct pushes.
 
 ## Testing a package locally before it's released
