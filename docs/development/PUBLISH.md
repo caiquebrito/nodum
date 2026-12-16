@@ -54,7 +54,14 @@ The root `@caiquebrito/nodum` package is `"private": true` and is never publishe
 
 ## One-time setup (already done, documented for reference)
 
-- `NPM_TOKEN` repository secret — an npm auth token with publish rights to the `@caiquebrito` scope (`npm token create --read-and-publish`), added under Settings → Secrets and variables → Actions. It expires (npm caps write tokens at 90 days). An expired token makes the publish step fail with `E404 Not Found - PUT`, not an auth error: create a new token, update the secret, and re-run the failed `Release` job. Last updated 2026-12-16. npm plans to end direct publishing with bypass-2FA tokens on 2027-02-28, so this needs to move to [trusted publishing](https://docs.npmjs.com/trusted-publishers) before then.
+- **npm trusted publishing** — npm verifies that a publish comes from this repo's `release.yml`, so there is no token to renew. Set it up on npmjs.com for each of the five packages, under Settings → Trusted publishing: user `caiquebrito`, repository `nodum`, workflow `release.yml`, environment `npm-production`, with `npm publish` allowed. A new configuration must be used for a successful publish within 2 days or it expires, so add it just before merging a "Version Packages" PR. Each package's `repository` field must match this repo.
+  Or, with npm 11.5.1 or later and after `npm login`:
+  ```bash
+  for p in core query server cli mcp; do
+    npm trust github @caiquebrito/nodum-$p --file release.yml --repo caiquebrito/nodum --env npm-production --allow-publish
+  done
+  ```
+- `NPM_TOKEN` repository secret — the fallback until a release has gone out through trusted publishing; delete it after that. It expires (npm caps write tokens at 90 days), and npm plans to end direct publishing with bypass-2FA tokens on 2027-02-28. An expired token makes the publish step fail with `E404 Not Found - PUT`, not an auth error: create a new token, update the secret, and re-run the failed `Release` job.
 - `RELEASE_PAT` repository secret — a fine-grained PAT (repo-scoped to `caiquebrito/nodum`, `Contents: Read and write` + `Pull requests: Read and write`), used by `release.yml` instead of the default `GITHUB_TOKEN`. Needed because GitHub's anti-recursion guard means pushes made with the default token never trigger other workflows — without this, the bot-authored "Version Packages" PR never gets a CI run and sits permanently blocked by `main`'s required `build-and-test` check, forcing an admin bypass on every release. Rotate by generating a new token and re-running `gh secret set RELEASE_PAT`.
 - `npm-production` GitHub Environment — Settings → Environments — used purely for release visibility (Deployments tab); no required reviewers by default.
 - Branch protection on `main` — PR required, status checks required, no direct pushes.

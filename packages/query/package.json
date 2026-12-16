@@ -2,6 +2,11 @@
   "name": "@caiquebrito/nodum-query",
   "version": "2.19.0",
   "description": "Transport-neutral graph-query layer for nodum — shared by the MCP server and future LSP server",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caiquebrito/nodum.git",
+    "directory": "packages/query"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
