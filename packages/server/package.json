@@ -2,6 +2,11 @@
   "name": "@caiquebrito/nodum-server",
   "version": "2.19.0",
   "description": "HTTP server and visualizer backend for nodum",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caiquebrito/nodum.git",
+    "directory": "packages/server"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
