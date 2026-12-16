@@ -1,5 +1,18 @@
 # @caiquebrito/nodum-server
 
+## 2.19.0
+
+### Minor Changes
+
+- 742469d: Dart/Flutter support (spec 080): `.dart` files are now parsed for classes, mixins, enums, extensions, functions, methods, complexity, duplicate signals and same-file `calls`. `package:` imports resolve through each package's own `pubspec.yaml`, including across packages in a monorepo; `dart:` and pub dependencies are left unresolved. Custom parsers can implement the new optional `Parser.loadImportContext()` to pass project-level configuration to `resolveImport()`.
+
+### Patch Changes
+
+- Updated dependencies [742469d]
+- Updated dependencies [7381ea4]
+- Updated dependencies [26c3922]
+  - @caiquebrito/nodum-core@2.19.0
+
 ## 2.18.0
 
 ### Patch Changes
