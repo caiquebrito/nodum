@@ -1,6 +1,45 @@
 # 080 — Dart/Flutter support: build-file reader + parser
 
-## Status: refined — not started
+## Status: done
+
+Dart is a supported language: `packages/core/src/parser/dart.ts` (tree-sitter), with
+`package:`/relative/`dart:` import resolution on top of this codebase's first build-file reader,
+`packages/core/src/parser/pubspec.ts`.
+
+**Real end-to-end check, against public code rather than a toy fixture**: synced shallow clones of
+`dart-lang/http` (a multi-package monorepo) and `flutter/samples` (many Flutter apps) with the
+real built CLI, then compared each `graph.json` with counts derived independently of the parser
+(regex over the source, plus which files exist on disk):
+
+| | `dart-lang/http` | `flutter/samples` |
+|---|---|---|
+| Dart files | 355 | 481 |
+| Import/export/part edges, expected vs. found | 756 / 756, 0 unexpected | 1,000 / 1,000, 0 unexpected |
+| `dart:` imports (correctly unresolved) | 364 | 116 |
+| Pub-dependency imports (correctly unresolved) | 406 | 675 |
+| Classes, mixins and extension types, expected vs. found | 900 / 900 | 882 / 880 |
+| Methods / functions / same-file `calls` | 3,911 / 466 / 616 | 3,656 / 265 / 286 |
+
+The same check caught a bug the first unit tests had missed: `normalizeNodeId` drops `$` and collapses
+underscores, so `_Foo`, `$Foo` and the `_$Foo` that code generators emit beside them shared one id
+and silently overwrote each other. Fixed in `idSafeName()`, which also covers `_load` vs `load`,
+getters vs setters, and operators.
+
+`npm run build && npm test --workspaces` green: `packages/core` 645 tests (+23), every
+pre-existing test unmodified.
+
+### Known limitations
+
+- **An empty final `switch` case** (`case Err(): }`, valid since Dart 3) makes this grammar
+  version fail the whole file: its imports are still extracted, its declarations can be lost. This
+  is the 2 missing classes above — 2 files of 836.
+- **Other syntax the grammar predates** (unnamed `library;`, `abstract final` fields, Dart 3.10
+  dot shorthands like `.center`) gives local parse errors, in roughly 8% of the files checked, and
+  recovery keeps the surrounding declarations. `calls` and complexity inside an affected body can
+  be incomplete. A newer grammar build would fix both this and the item above.
+- Editing only a `pubspec.yaml` doesn't re-resolve unchanged Dart files on an incremental sync;
+  run a full `nodum sync`. A package rename normally edits the imports too, which does.
+- Only bare calls produce `calls` edges; `this.foo()` and `x.foo()` don't, as in every other parser.
 
 ## Goal
 
@@ -80,24 +119,42 @@ re-deriving later:
 
 ## Design
 
-Deliberately left for step 1's empirical grammar check to inform in detail — the query file shape,
-which `NodeType`s Dart's `mixin`/`extension` map onto (or whether they need their own, the way
-spec 036 added `struct`/`protocol`/`extension` for Swift rather than forcing an ill-fitting
-existing type), and the exact scope of step 3's parser work all depend on what the real grammar's
-node shapes turn out to be — prescribing them now would be guessing, the same trap 077/079 both
-avoid by deferring design to their own research steps.
+**Grammar check first.** Dumping the real tree for ~25 source shapes showed the grammar reliable
+enough for the full baseline, complexity and duplicate signals included, so nothing was held back.
+It has two quirks the parser is built around: a function's body is its signature's *next sibling*,
+not its child, and there is no call node (`foo(1)` is an `identifier` followed by a `selector`).
+
+**Node types: no new ones.** `mixin` and `extension type` map to `class` (the precedent is Swift's
+`actor`), `extension` reuses Swift's `extension`, `enum` is `enum`. Constructors without a body
+are skipped: nearly every widget has a `const Foo({super.key});`.
+
+**`resolveImport()` widening.** An optional `Parser.loadImportContext()`, called at most once per
+sync, returns an opaque value handed back to `resolveImport()` as a trailing optional `context`.
+Rejected: a typed `dartPackages` parameter, which would put one language's build format into every
+parser's signature and need widening again for the next one. No existing parser changed.
+
+**Finding packages.** Each Dart file's ancestor directories are probed for a `pubspec.yaml`, which
+handles monorepos and inherits file discovery's ignore rules. An unknown package resolves to
+nothing, never suffix-matched, since `package:http/http.dart` must not link to a local `http.dart`.
+
+**YAML library: `yaml`.** No transitive dependencies and bundled types, where `js-yaml` pulls in
+`argparse`. Hand-rolling a `name:` regex was rejected because `detectStack` also reads
+`dependencies.flutter`.
+
+**Small additions beyond the original scope:** `detectStack` reports Dart and Flutter, and `.dart`
+joined the CI-invoked-script extensions, a list meant to mirror the parsers' own.
 
 ## Acceptance criteria
 
-- [ ] `pubspec.yaml`'s package `name:` is correctly resolved for a real multi-file Dart project's
+- [x] `pubspec.yaml`'s package `name:` is correctly resolved for a real multi-file Dart project's
       `package:`-style same-package imports (relative imports need no new logic to already work,
       once the parser itself extracts them).
-- [ ] `dart:`-scheme imports are left unresolved (zero false-positive edges), matching every other
+- [x] `dart:`-scheme imports are left unresolved (zero false-positive edges), matching every other
       parser's external/stdlib-import posture.
-- [ ] Functions and classes are extracted as real nodes/edges for a real `.dart` file, verified via
+- [x] Functions and classes are extracted as real nodes/edges for a real `.dart` file, verified via
       the real CLI + real `graph.json` inspection (this codebase's standing verification practice
       for every new parser), not unit tests alone.
-- [ ] `Parser.resolveImport()`'s interface widening (if needed per step 2) doesn't silently change
+- [x] `Parser.resolveImport()`'s interface widening (if needed per step 2) doesn't silently change
       behavior for any existing language's `resolveImport` — every pre-existing import test for
       every other parser stays green unmodified, the same explicit contract spec 036's own Kotlin
       migration held itself to.
@@ -107,14 +164,17 @@ avoid by deferring design to their own research steps.
 - `packages/core/src/parser/dart.test.ts` (new): mirrors the existing per-language test file shape
   (e.g. `kotlin.test.ts`'s own structure) — node/edge extraction, `declaredTopLevelNames`-style
   same-package resolution if applicable, import resolution across all 3 schemes.
-- Real check: a small real Dart/Flutter fixture (a `pubspec.yaml` + a `lib/` with 2-3 files
+- `packages/core/src/parser/pubspec.test.ts` (new): package discovery, full and incremental syncs
+  of a temporary multi-package project, stack detection.
+- Real check, done against two public repos instead (see Status). Originally planned as: a small real Dart/Flutter fixture (a `pubspec.yaml` + a `lib/` with 2-3 files
   exercising `package:`/`dart:`/relative imports) synced with the real CLI, real `graph.json`
   inspected directly — same discipline every other language parser's own completed spec used.
 
 ## Success Metrics
 
 Not a ranking/retrieval or token-cost change on its own — no `retrieval-eval.ts` before/after
-applies to adding a new language. Report real coverage numbers instead (files/functions/classes
+applies to adding a new language (re-run anyway: aggregate recall@10 0.962, mrr 0.865). The coverage
+numbers are in the table under Status. Original plan: report real coverage numbers instead (files/functions/classes
 extracted, import-resolution rate) against the real fixture project, the same style spec 055's
 "18 correct expect/actual pairs" or spec 048's "~370-pair sweep" reported concrete counts rather
 than a qualitative claim.

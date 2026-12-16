@@ -1,5 +1,6 @@
 import { dirname, join, normalize } from 'path';
 import { normalizeNodeId } from '../types.js';
+import type { DartPackage } from './pubspec.js';
 
 const TS_JS_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
@@ -205,6 +206,46 @@ export function resolveGoImport(
   }
 
   return [];
+}
+
+/**
+ * URI resolution for Dart's three import schemes (spec 080):
+ *
+ *  - `package:<name>/<path>` maps to `<package root>/lib/<path>`, where the
+ *    root comes from the `pubspec.yaml` declaring `<name>`. A package not
+ *    found in this project is a pub dependency and resolves to nothing —
+ *    never suffix-matched, since a same-named local file would be a false
+ *    edge. If several pubspecs declare one name, the package containing the
+ *    importing file wins.
+ *  - `dart:<lib>`, or any other scheme: the SDK, or otherwise external.
+ *  - anything else is relative to the importing file. No leading `.` is
+ *    required: `import 'src/foo.dart'` is relative in Dart.
+ */
+export function resolveDartImport(
+  specifier: string,
+  importingFilePath: string,
+  knownFilesByPath: Map<string, string>,
+  packages: DartPackage[],
+): string[] {
+  const packageUri = specifier.match(/^package:([^/]+)\/(.+)$/);
+  if (packageUri) {
+    const [, name, path] = packageUri;
+    const contains = (root: string) => root === '.' || importingFilePath.startsWith(join(root, '/'));
+    const roots = packages
+      .filter(p => p.name === name)
+      .map(p => p.root)
+      .sort((a, b) => Number(contains(b)) - Number(contains(a)) || b.length - a.length);
+    for (const root of roots) {
+      const id = knownFilesByPath.get(join(root, 'lib', path));
+      if (id) return [id];
+    }
+    return [];
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(specifier)) return [];
+
+  const id = knownFilesByPath.get(join(dirname(importingFilePath), specifier));
+  return id ? [id] : [];
 }
 
 export function resolvePythonImport(

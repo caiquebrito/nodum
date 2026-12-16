@@ -141,8 +141,7 @@ and can give accurate, context-aware answers. ✨
 
 ### 📊 Scans Your Code
 - **TypeScript** (.ts, .tsx) — via the TypeScript compiler API (real resolved-type data)
-- **Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin** (.py, .java, .js/.jsx, .swift, .m/.h, .go, .kt) — via [tree-sitter](https://tree-sitter.github.io/tree-sitter/) (real AST, not regex)
-- **More coming** (Dart/Flutter — Kotlin Multiplatform `expect`/`actual` support already shipped, see Roadmap)
+- **Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, Dart** (.py, .java, .js/.jsx, .swift, .m/.h, .go, .kt, .dart) — via [tree-sitter](https://tree-sitter.github.io/tree-sitter/) (real AST, not regex)
 
 Extracts: files, functions, classes, interfaces, methods, imports, and same-file `calls` edges
 
@@ -374,6 +373,7 @@ Saves to `~/.nodum/projectname/`:
 | Objective-C | .m, .h | tree-sitter | imports, classes, categories/extensions, protocols, methods, C functions, same-file `calls` (incl. `self`/`super` message sends) |
 | Go | .go | tree-sitter | imports, structs, interfaces, functions, methods (incl. cross-file receiver attribution), same-file `calls` |
 | Kotlin | .kt | tree-sitter | imports, functions, classes, interfaces, enums, methods, same-file `calls` |
+| Dart | .dart | tree-sitter | imports (`package:` via `pubspec.yaml`, relative, exports, parts), classes, mixins, enums, extensions, functions, methods, same-file `calls` |
 
 Python, Java, and JavaScript migrated from line-regex to tree-sitter in v2.6.0; Swift and
 Objective-C support shipped in v2.7.0, including cross-language import resolution — a Swift
@@ -455,7 +455,7 @@ npm install -g .
 
 ## Roadmap
 
-82 specs shipped so far, each with real end-to-end verification against synced projects — see
+83 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 
@@ -651,7 +651,7 @@ npm install -g .
 - **expand_cluster tool** — on-demand cluster expansion
 - TypeScript/Node.js monorepo, 5 language parsers, MCP integration, 3D graph viewer, benchmark suite
 
-### 🔜 Next: Dart/Flutter support (spec 080, fully designed, not yet started) — see ROADMAP.md
+### ✅ Dart/Flutter support (spec 080, merged, ships in the next release) — see ROADMAP.md
 ### 🔮 v3.0.0 — reframed as MCP-native, not a multi-AI adapter hub
 
 The original v3.0 vision was per-provider adapters (OpenAI, Gemini, Ollama). MCP already gives
@@ -699,7 +699,7 @@ A: ~5 MB per 1000 files. Completely depends on project size.
 A: Yes. It's safe to delete anytime. Just rescan with `nodum sync` to rebuild.
 
 **Q: What languages does it support?**
-A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, and Kotlin — all real AST-based
+A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, and Dart — all real AST-based
 parsing (TypeScript via the compiler API, the rest via tree-sitter).
 
 **Q: Is this production-ready?**

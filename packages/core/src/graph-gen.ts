@@ -1,6 +1,6 @@
 import { basename } from 'path';
 import { discoverFiles, discoverChangedFiles } from './file-discovery.js';
-import { selectParser } from './parser/index.js';
+import { selectParser, type Parser } from './parser/index.js';
 import { applySourceSets, applyModules } from './analyzer/source-set.js';
 import { applyExpectActual } from './analyzer/expect-actual.js';
 import { countTokens } from './token-count.js';
@@ -40,7 +40,7 @@ async function generateGraphFull(
   const edgesSet = new Set<string>();
   const rawImports: RawFileImports[] = [];
   await parseFilesInto(files, nodeMap, edgesSet, rawImports, onProgress);
-  resolveImportsInto(rawImports, nodeMap, edgesSet);
+  await resolveImportsInto(projectPath, rawImports, nodeMap, edgesSet);
 
   const edges = edgesFromSet(edgesSet);
   const nodes = Array.from(nodeMap.values());
@@ -119,7 +119,7 @@ async function generateGraphIncremental(
   // Phase 4: resolve imports for changed files against the final node set
   // (untouched survivors + freshly re-added), so a changed file's imports
   // can correctly target both pre-existing and newly-added files.
-  resolveImportsInto(rawImports, nodeMap, edgesSet);
+  await resolveImportsInto(projectPath, rawImports, nodeMap, edgesSet);
 
   const edges = edgesFromSet(edgesSet);
   const nodes = Array.from(nodeMap.values());
@@ -206,7 +206,12 @@ async function parseFilesInto(
  * language's import resolution live entirely in its own parser file instead
  * of a hardcoded extension-set branch here.
  */
-function resolveImportsInto(rawImports: RawFileImports[], nodeMap: Map<string, Node>, edgesSet: Set<string>): void {
+async function resolveImportsInto(
+  projectPath: string,
+  rawImports: RawFileImports[],
+  nodeMap: Map<string, Node>,
+  edgesSet: Set<string>,
+): Promise<void> {
   if (rawImports.length === 0) return;
 
   const knownFileIds = new Set<string>();
@@ -217,15 +222,19 @@ function resolveImportsInto(rawImports: RawFileImports[], nodeMap: Map<string, N
     knownFilesByPath.set(node.file, node.id);
   }
 
+  const contexts = new Map<Parser, unknown>();
   for (const { filePath, ext, imports } of rawImports) {
     const sourceId = knownFilesByPath.get(filePath);
     if (!sourceId) continue; // shouldn't happen — the file that emitted these imports is always its own node
 
     const parser = selectParser(ext);
     if (!parser?.resolveImport) continue;
+    if (parser.loadImportContext && !contexts.has(parser)) {
+      contexts.set(parser, await parser.loadImportContext(projectPath, knownFilesByPath));
+    }
 
     for (const specifier of imports) {
-      for (const targetId of parser.resolveImport(specifier, filePath, knownFileIds, knownFilesByPath)) {
+      for (const targetId of parser.resolveImport(specifier, filePath, knownFileIds, knownFilesByPath, contexts.get(parser))) {
         // A specifier resolving back to the importing file itself is never a
         // real cross-file dependency — e.g. Kotlin's `import Foo.Companion.x`
         // inside `Foo.kt` itself, a normal same-file idiom, not a self-import.
