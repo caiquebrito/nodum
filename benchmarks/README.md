@@ -90,8 +90,17 @@ API routes, data models) used as a small, reproducible fixture.
 - `datasets/schema.ts` — TypeScript interfaces
 
 `benchmarks/` is a workspace in the root `package.json` and runs in CI via
-`.github/workflows/benchmark-accuracy.yml` (spec 028) — it's part of the release gate, not a
-standalone demo.
+`.github/workflows/benchmark-accuracy.yml` (spec 028) — it runs nightly, needs an
+`ANTHROPIC_API_KEY` secret that has not been set up, and does not gate merges or releases.
+
+## With/without comparison
+
+`ab/` runs the same tasks in Claude Code with and without nodum (spec 083). It uses your Claude Code
+login and counts against its usage. Run `npm run build` first, then from the repo root:
+
+```bash
+npx tsx benchmarks/ab/run.ts --work /tmp/nodum-ab --runs 2
+```
 
 ## Requirements
 

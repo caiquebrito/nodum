@@ -386,9 +386,13 @@ for details.
 
 ## Benchmarks
 
-`benchmarks/` measures RAG effectiveness against a small fixture project, gated in CI
-(`.github/workflows/benchmark-accuracy.yml`) — a token-efficiency or accuracy regression fails
-the build. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
+`benchmarks/ab/` compares Claude Code with and without nodum on the same tasks. See
+[spec 083](./docs/development/completed/083-value-ab-benchmark/spec.md) for the method, results and
+limits.
+
+An older suite measures a small fixture project on a nightly schedule
+(`.github/workflows/benchmark-accuracy.yml`). It needs an API key that has not been set up, so it
+has produced no results, and it does not gate merges. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
 than numbers with confidence intervals behind them; the trustworthy, up-to-date signal is the
 real per-response percentage every `search_graph` call now reports (see Token Efficiency above)
 and the per-session log at `~/.nodum/<project>/logs/metrics.jsonl`.
@@ -455,7 +459,7 @@ npm install -g .
 
 ## Roadmap
 
-83 specs shipped so far, each with real end-to-end verification against synced projects — see
+84 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 
