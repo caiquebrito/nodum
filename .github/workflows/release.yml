@@ -47,9 +47,5 @@ jobs:
           title: "chore: version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_PAT }}
-          # Fallback only: npm tries trusted publishing first. Remove this and
-          # the NPM_TOKEN secret once a release has published without it.
-          # actions/setup-node's generated .npmrc substitutes NODE_AUTH_TOKEN
-          # specifically (not NPM_TOKEN) — the secret is still named NPM_TOKEN
-          # for clarity when you create it, just exposed under this env name.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No npm token: npm verifies this workflow through `id-token: write`
+          # above (trusted publishing, see docs/development/PUBLISH.md).

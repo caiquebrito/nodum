@@ -1,5 +1,14 @@
 # @caiquebrito/nodum-mcp
 
+## 2.19.1
+
+### Patch Changes
+
+- a21aa25: Packages now link to their source repository on npm, and releases are set up for npm trusted publishing, which adds a verifiable record of the workflow that built each version.
+- Updated dependencies [a21aa25]
+  - @caiquebrito/nodum-core@2.19.1
+  - @caiquebrito/nodum-query@2.19.1
+
 ## 2.19.0
 
 ### Minor Changes
