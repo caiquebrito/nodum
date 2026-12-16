@@ -2,6 +2,11 @@
   "name": "@caiquebrito/nodum-mcp",
   "version": "2.19.0",
   "description": "Model Context Protocol server for Nodum — integrate code knowledge graphs with Claude AI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caiquebrito/nodum.git",
+    "directory": "packages/mcp"
+  },
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -24,10 +29,6 @@
   ],
   "author": "Caique Brito",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/caiquebrito/nodum"
-  },
   "dependencies": {
     "@caiquebrito/nodum-core": "^2.19.0",
     "@caiquebrito/nodum-query": "^2.19.0",

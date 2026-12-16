@@ -2,6 +2,11 @@
   "name": "@caiquebrito/nodum-cli",
   "version": "2.19.0",
   "description": "CLI interface for nodum",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caiquebrito/nodum.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
   "bin": {
     "nodum": "./dist/bin/nodum.js"
