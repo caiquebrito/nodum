@@ -137,9 +137,15 @@ program
   .command('metrics [projectPath]')
   .description('Report MCP tool call telemetry recorded during real sessions (calls, latency, cache hits, truncation)')
   .option('--json', 'Output machine-readable JSON instead of a formatted summary')
-  .action(async (projectPath: string | undefined, options: { json?: boolean }) => {
+  .option('--share', 'Print a summary of all projects that is safe to post publicly; nothing is sent')
+  .action(async (projectPath: string | undefined, options: { json?: boolean; share?: boolean }) => {
     try {
       const nodumDataDir = getNodeumDataDir();
+      if (options.share) {
+        const { shareMetricsCommand } = await import('../commands/metrics-share.js');
+        await shareMetricsCommand(nodumDataDir, getOwnVersion(), { projectPath, json: options.json });
+        return;
+      }
       const { metricsCommand } = await import('../commands/metrics.js');
       await metricsCommand(projectPath || process.cwd(), nodumDataDir, options);
     } catch (error) {

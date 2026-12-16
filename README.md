@@ -228,6 +228,7 @@ nodum status
 
 # MCP tool call telemetry (spec 065)
 nodum metrics                   # Calls, latency, cache hits, truncation per tool
+nodum metrics --share           # Summary that is safe to post publicly (nothing is sent)
 
 # Local, cross-session decision log (spec 082) -- survives a lost/cleared session
 nodum note "<message>"          # Record a short, timestamped note
@@ -250,6 +251,12 @@ Everything local, nothing uploaded:
         ├── activity.md
         └── YYYY-MM-DD.md     # Daily sync logs
 ```
+
+**Sharing usage data is optional and manual.** `nodum metrics --share` prints a short summary: nodum
+and Node version, operating system, number of active days, rough project count and size, and per-tool
+call counts, speed, success rate and response size. It never includes code, search text, project
+names, file paths, dates or usernames, and nodum doesn't send it anywhere. If you choose to post it,
+the GitHub issue is public and shows your username.
 
 ### Claude Integration Features
 
@@ -459,7 +466,7 @@ npm install -g .
 
 ## Roadmap
 
-84 specs shipped so far, each with real end-to-end verification against synced projects — see
+85 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 

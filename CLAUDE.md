@@ -57,7 +57,7 @@ before/after.
 ### Current plan
 
 Current published release: **v2.18.0** (all five lockstep packages — `core`, `cli`, `mcp`,
-`query`, `server`). 84 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
+`query`, `server`). 85 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
 the Kotlin `expect`/`actual` arc (055/075-077), `packages/server` auth (078), cross-language
 duplication research (079), the `nodum-query` install fix (081), and the local decision log (082)
 are all closed — see `docs/development/ROADMAP.md`'s "✅ Shipped" section for the full account.

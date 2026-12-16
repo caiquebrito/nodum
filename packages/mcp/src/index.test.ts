@@ -124,6 +124,8 @@ describe("mcp index.ts (spec 057 — registerTool migration)", () => {
 
   it("registers all 16 tools with zod inputSchemas", async () => {
     const tools = await loadIndex();
+    const core = await vi.importActual<typeof import("@caiquebrito/nodum-core")>("@caiquebrito/nodum-core");
+    expect(core.MCP_TOOL_NAMES).toEqual(EXPECTED_TOOL_NAMES);
     expect([...tools.keys()]).toEqual(EXPECTED_TOOL_NAMES);
     for (const name of EXPECTED_TOOL_NAMES) {
       expect(tools.get(name)!.config.inputSchema).toBeTypeOf("object");
