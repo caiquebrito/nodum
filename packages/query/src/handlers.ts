@@ -5,6 +5,8 @@ import {
   syncProject,
   writeGraphFile,
   traceImpact,
+  findNode,
+  findComparableNode,
   findBottlenecks,
   explainArchitecture,
   loadArchitectureConfig,
@@ -17,6 +19,7 @@ import {
   injectLatestNote,
   type ProjectIndexEntry,
   type Graph,
+  type Node,
 } from "@caiquebrito/nodum-core";
 import { buildSmartContext, buildNodeContext } from "./smart-context.js";
 import { globalConversationCache } from "./conversation-cache.js";
@@ -80,6 +83,15 @@ function text(content: string): TextContent {
 // fails schema validation on the client side (spec 050).
 function errorResult(message: string): { content: TextContent[]; isError: true } {
   return { content: [text(message)], isError: true };
+}
+
+/** Resolves a tool's node argument, or returns the reason it couldn't as a tool error the caller can act on. */
+function lookup(find: (graph: Graph, ref: string) => Node, graph: Graph, ref: string): Node | ReturnType<typeof errorResult> {
+  try {
+    return find(graph, ref);
+  } catch (error) {
+    return errorResult((error as Error).message);
+  }
 }
 
 export async function handleSync(projectPath: string) {
@@ -229,10 +241,12 @@ export async function handleGetGraph(projectName: string) {
   }
 }
 
-export async function handleGetNode(projectName: string, nodeId: string) {
+export async function handleGetNode(projectName: string, nodeRef: string) {
   try {
     const graph = await loadGraph(projectName);
-    const nodeContext = buildNodeContext(nodeId, graph);
+    const node = lookup(findNode, graph, nodeRef);
+    if ('isError' in node) return node;
+    const nodeContext = buildNodeContext(node.id, graph);
     return {
       content: [text(nodeContext)],
     };
@@ -270,16 +284,13 @@ export async function handleSearch(
 
 export async function handleGetDeps(
   projectName: string,
-  nodeId: string,
+  nodeRef: string,
   direction: "incoming" | "outgoing"
 ) {
   try {
     const graph = await loadGraph(projectName);
-    const node = graph.nodes.find((n) => n.id === nodeId);
-
-    if (!node) {
-      return errorResult(`Node not found: ${nodeId}`);
-    }
+    const node = lookup(findNode, graph, nodeRef);
+    if ('isError' in node) return node;
 
     const nodeMap: { [key: string]: any } = Object.fromEntries(
       graph.nodes.map((n) => [n.id, n])
@@ -289,10 +300,10 @@ export async function handleGetDeps(
     let title = "";
 
     if (direction === "outgoing") {
-      edges = graph.edges.filter((e) => e.source === nodeId);
+      edges = graph.edges.filter((e) => e.source === node.id);
       title = `🔗 What ${node.label} depends on`;
     } else {
-      edges = graph.edges.filter((e) => e.target === nodeId);
+      edges = graph.edges.filter((e) => e.target === node.id);
       title = `↑ What depends on ${node.label}`;
     }
 
@@ -468,18 +479,15 @@ export async function handleExpandCluster(
 
 export async function handleTraceImpact(
   projectName: string,
-  nodeId: string,
+  nodeRef: string,
   maxDepth?: number
 ) {
   try {
     const graph = await loadGraph(projectName);
-    const node = graph.nodes.find((n) => n.id === nodeId);
+    const node = lookup(findNode, graph, nodeRef);
+    if ('isError' in node) return node;
 
-    if (!node) {
-      return errorResult(`Node not found: ${nodeId}`);
-    }
-
-    const impacted = traceImpact(graph, nodeId, { maxDepth });
+    const impacted = traceImpact(graph, node.id, { maxDepth });
 
     if (impacted.length === 0) {
       return {
@@ -585,21 +593,22 @@ export async function handleExplainArchitecture(projectName: string) {
   }
 }
 
-export async function handleFindSimilarCode(projectName: string, nodeId: string, threshold?: number) {
+export async function handleFindSimilarCode(projectName: string, nodeRef: string, threshold?: number) {
   try {
     const graph = await loadGraph(projectName);
-    const node = graph.nodes.find((n) => n.id === nodeId);
+    const node = lookup(findComparableNode, graph, nodeRef);
+    if ('isError' in node) return node;
 
-    const result = findSimilarCode(graph, nodeId, { threshold });
+    const result = findSimilarCode(graph, node.id, { threshold });
 
     if (result.matches.length === 0) {
       return {
-        content: [text(`✅ No similar code found for ${node?.label ?? nodeId} (threshold ${result.threshold})`)],
+        content: [text(`✅ No similar code found for ${node.label} (threshold ${result.threshold})`)],
       };
     }
 
     const lines: string[] = [
-      `🧬 Code similar to ${node?.label ?? nodeId}: ${result.matches.length} match${result.matches.length === 1 ? "" : "es"} (threshold ${result.threshold})`,
+      `🧬 Code similar to ${node.label}: ${result.matches.length} match${result.matches.length === 1 ? "" : "es"} (threshold ${result.threshold})`,
       "",
     ];
     result.matches.forEach((m) => lines.push(`  • ${m.label} (${m.file})  ${Math.round(m.similarity * 100)}% (${m.kind})`));

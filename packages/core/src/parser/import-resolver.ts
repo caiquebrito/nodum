@@ -5,6 +5,18 @@ import type { DartPackage } from './pubspec.js';
 const TS_JS_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
 /**
+ * TypeScript's ESM convention names the *compiled* file: `./foo.js` is how
+ * one `.ts` file imports `foo.ts` (required under `moduleResolution:
+ * nodenext`). Source files come first, as in TypeScript's own lookup, so a
+ * compiled `foo.js` sitting beside `foo.ts` doesn't take its place.
+ */
+function sourceFilesForJsSpecifier(base: string): string[] {
+  if (base.endsWith('.js')) return [`${base.slice(0, -3)}.ts`, `${base.slice(0, -3)}.tsx`];
+  if (base.endsWith('.jsx')) return [`${base.slice(0, -4)}.tsx`];
+  return [];
+}
+
+/**
  * Relative-path resolution for TypeScript/JavaScript. Bare/package
  * specifiers (`react`, `lodash`) are always external — no known file could
  * ever match them, so they resolve to null immediately without probing.
@@ -17,14 +29,12 @@ export function resolveRelativeImport(
   if (!specifier.startsWith('.')) return null;
 
   const base = normalize(join(dirname(importingFilePath), specifier));
-  const hasKnownExtension = TS_JS_EXTENSIONS.some(ext => base.endsWith(ext));
-
-  const candidates = hasKnownExtension
-    ? [base]
-    : [
-        ...TS_JS_EXTENSIONS.map(ext => `${base}${ext}`),
-        ...TS_JS_EXTENSIONS.map(ext => join(base, `index${ext}`)),
-      ];
+  const candidates = [
+    ...sourceFilesForJsSpecifier(base),
+    base,
+    ...TS_JS_EXTENSIONS.map(ext => `${base}${ext}`),
+    ...TS_JS_EXTENSIONS.map(ext => join(base, `index${ext}`)),
+  ];
 
   for (const candidate of candidates) {
     const id = normalizeNodeId(candidate, candidate, 'file');

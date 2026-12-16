@@ -154,6 +154,26 @@ describe("handleTraceImpact", () => {
   });
 });
 
+describe("node arguments accept a file path (spec 085)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    globalGraphCache.clear();
+    readFileMock.mockResolvedValue(JSON.stringify(graph));
+  });
+
+  it("gives the same answer for a path as for the node's id", async () => {
+    const { handleTraceImpact, handleGetDeps, handleGetNode } = await import("./handlers.js");
+    expect(await handleTraceImpact("proj", "c.ts")).toEqual(await handleTraceImpact("proj", "c"));
+    expect(await handleGetDeps("proj", "c.ts", "incoming")).toEqual(await handleGetDeps("proj", "c", "incoming"));
+    expect(await handleGetNode("proj", "c.ts")).toEqual(await handleGetNode("proj", "c"));
+  });
+
+  it("get_node reports an unknown node as an error", async () => {
+    const { handleGetNode } = await import("./handlers.js");
+    expect((await handleGetNode("proj", "nope") as { isError?: boolean }).isError).toBe(true);
+  });
+});
+
 describe("handleFindBottlenecks", () => {
   const graphWithScores = {
     ...graph,
@@ -273,11 +293,19 @@ describe("handleFindSimilarCode", () => {
   });
 
   it("returns a clear 'no similar code' message when there's no match", async () => {
+    readFileMock.mockResolvedValue(JSON.stringify({ ...graphWithDuplicates, nodes: graphWithDuplicates.nodes.slice(0, 1) }));
     const { handleFindSimilarCode } = await import("./handlers.js");
-    const result = await handleFindSimilarCode("proj", "nonexistent");
+    const result = await handleFindSimilarCode("proj", "validateUserInput");
 
     const text = (result as { content: { text: string }[] }).content[0].text;
     expect(text).toContain("No similar code found");
+  });
+
+  it("reports an unknown node as an error, not as having no similar code (spec 085)", async () => {
+    const { handleFindSimilarCode } = await import("./handlers.js");
+    const result = await handleFindSimilarCode("proj", "nonexistent");
+
+    expect(result).toEqual({ content: [{ type: "text", text: "Node not found: nonexistent" }], isError: true });
   });
 
   it("threads an optional threshold through to findSimilarCode (spec 048)", async () => {

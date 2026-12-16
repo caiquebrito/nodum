@@ -210,10 +210,10 @@ nodum dead-code                    # Find files nothing imports
 nodum architecture                 # Check for architecture-rule violations
 nodum complexity                   # Rank functions by cyclomatic complexity
 nodum duplicates                   # Find structurally duplicated code
-nodum trace-impact <path> <id>     # Cascade of changes if you modify a node
+nodum trace-impact <path> <node>   # Cascade of changes if you modify a node
 nodum bottlenecks                  # Complexity x dependents composite ranking
 nodum explain-architecture         # Layer/dependency overview + violations
-nodum similar-code <path> <id>     # Structurally near-identical code to a node
+nodum similar-code <path> <node>   # Structurally near-identical code to a node
 nodum suggest-refactoring          # Unified suggestions from all of the above
 
 # Export & diff
@@ -466,7 +466,7 @@ npm install -g .
 
 ## Roadmap
 
-85 specs shipped so far, each with real end-to-end verification against synced projects — see
+86 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.18.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 

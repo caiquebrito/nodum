@@ -22,6 +22,17 @@ describe("TypeScriptParser imports", () => {
     expect(imports).toEqual(["./foo"]);
   });
 
+  it("extracts re-exports and dynamic imports, but not local exports or computed specifiers (spec 085)", async () => {
+    const src = `export { a } from './a';\nexport * from './b';\nexport const c = 1;\nexport { c as d };\nasync function f(x) { await import('./e'); await import(x); }\n`;
+    const { imports } = await parser.parse(fileInfo("a.ts", src));
+    expect(imports).toEqual(["./a", "./b", "./e"]);
+  });
+
+  it("extracts an import() type", async () => {
+    const { imports } = await parser.parse(fileInfo("a.ts", `type T = import('./t').T;\n`));
+    expect(imports).toEqual(["./t"]);
+  });
+
   it("returns an empty array when there are no imports", async () => {
     const { imports } = await parser.parse(fileInfo("a.ts", `export const x = 1;\n`));
     expect(imports).toEqual([]);

@@ -21,6 +21,8 @@ per side, 20 runs, Claude Sonnet. Raw results: `benchmarks/ab/results/2026-12-16
   began with `trace_impact` rejecting a file path ("Node not found"), since it only takes
   internal node ids.
 - **Every answer was correct**, so the tasks are too easy to reveal an accuracy gain.
+- **The pilot measured a broken nodum.** Spec 085 later found that none of this repo's import links
+  were being detected at the time, so these numbers don't describe nodum after that fix.
 - One small repo (218 files), one model, two repetitions. This can't speak for large repos.
 
 ## Goal
