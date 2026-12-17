@@ -2,19 +2,26 @@
  * Paired comparison of Claude Code with and without nodum, on the same tasks.
  * Uses the local Claude Code login, so runs count against that plan's usage.
  *
- *   npx tsx benchmarks/ab/run.ts --work <empty dir outside the repo> [--ref HEAD] [--runs 2] [--model sonnet] [--only <task id>]
+ *   npm run compare -- [--repo <path> --tasks <tasks.json>] [--check] [--work <empty dir>] [--ref HEAD] [--runs 2] [--model sonnet] [--only <task id>]
+ *
+ * Without --repo it runs the built-in tasks on nodum itself. --check validates the tasks and syncs
+ * the repo, but never starts Claude. See docs/guides/COMPARE.md.
  */
 import { execFileSync, spawnSync } from 'child_process';
+import { homedir } from 'os';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync, rmSync } from 'fs';
-import { dirname, join, resolve } from 'path';
+import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { parseArgs } from 'util';
-import { TASKS, type Task } from './tasks.js';
+import { TASKS, parseTasks, type Task } from './tasks.js';
 import { gradeFiles, parseAnswer, summarize, type Arm, type RunResult } from './grade.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const { values } = parseArgs({
   options: {
+    repo: { type: 'string' },
+    tasks: { type: 'string' },
+    check: { type: 'boolean', default: false },
     work: { type: 'string' },
     ref: { type: 'string', default: 'HEAD' },
     runs: { type: 'string', default: '2' },
@@ -22,9 +29,13 @@ const { values } = parseArgs({
     only: { type: 'string' },
   },
 });
-if (!values.work) throw new Error('--work <dir> is required');
-mkdirSync(values.work, { recursive: true });
-const work = realpathSync(values.work);
+if (Boolean(values.repo) !== Boolean(values.tasks)) throw new Error('--repo and --tasks go together');
+// The repo being worked on; nodum itself always runs from this checkout.
+const target = values.repo ? realpathSync(values.repo) : REPO;
+const name = basename(target);
+const workDir = values.work ?? join(homedir(), 'nodum-comparisons', name, new Date().toISOString().replace(/[:.]/g, '-'));
+mkdirSync(workDir, { recursive: true });
+const work = realpathSync(workDir);
 if (readdirSync(work).length) throw new Error(`${work} is not empty`);
 
 const sh = (cmd: string, args: string[], cwd: string, env = process.env) =>
@@ -44,15 +55,15 @@ writeFileSync(mcpConfig.without, JSON.stringify({ mcpServers: {} }));
 /** A history-free copy of the snapshot, so neither the planted bug nor the answers can be read from git. */
 function prepare(task: Task, arm: Arm): string {
   // Same basename in both arms: it's the project name nodum registers.
-  const dir = join(work, arm, 'nodum');
+  const dir = join(work, arm, name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const tar = execFileSync('git', ['archive', values.ref!], { cwd: REPO, maxBuffer: 1 << 28 });
+  const tar = execFileSync('git', ['archive', values.ref!], { cwd: target, maxBuffer: 1 << 28 });
   execFileSync('tar', ['-x', '-C', dir], { input: tar });
 
   // Both arms start without nodum's own CLAUDE.md block; the sync below adds it back for `with`.
   const claudeMd = join(dir, 'CLAUDE.md');
-  writeFileSync(claudeMd, readFileSync(claudeMd, 'utf-8').replace(/<!-- nodum:start -->[\s\S]*<!-- nodum:end -->\s*/, ''));
+  if (existsSync(claudeMd)) writeFileSync(claudeMd, readFileSync(claudeMd, 'utf-8').replace(/<!-- nodum:start -->[\s\S]*<!-- nodum:end -->\s*/, ''));
 
   if (task.seed) {
     const file = join(dir, task.seed.file);
@@ -60,7 +71,10 @@ function prepare(task: Task, arm: Arm): string {
     if (source.split(task.seed.find).length !== 2) throw new Error(`${task.id}: seed text must occur exactly once`);
     writeFileSync(file, source.replace(task.seed.find, () => task.seed!.replace));
   }
-  if (arm === 'with') sh(process.execPath, [join(REPO, 'packages/cli/dist/bin/nodum.js'), 'sync', dir], dir, nodumEnv);
+  if (arm === 'with') {
+    const log = sh(process.execPath, [join(REPO, 'packages/cli/dist/bin/nodum.js'), 'sync', dir], dir, nodumEnv);
+    if (values.check) console.log(log);
+  }
 
   sh('git', ['init', '-q'], dir);
   sh('git', ['add', '-A'], dir);
@@ -129,7 +143,20 @@ function runOnce(task: Task, arm: Arm, rep: number): RunResult {
 }
 
 const results: RunResult[] = [];
-const tasks = TASKS.filter(t => !values.only || t.id === values.only);
+const committed = new Set(sh('git', ['ls-tree', '-r', '--name-only', '-z', values.ref!], target).split('\0'));
+const all = values.tasks ? parseTasks(readFileSync(values.tasks, 'utf-8'), f => committed.has(f)) : TASKS;
+const tasks = all.filter(t => !values.only || t.id === values.only);
+if (!tasks.length) throw new Error(`No task called ${values.only}`);
+if (values.check) {
+  prepare(tasks[0], 'with');
+  console.log(`${tasks.length} task(s) OK. A full comparison would start Claude ${tasks.length * Number(values.runs) * 2} times.`);
+  process.exit(0);
+}
+console.log(`Results: ${work}\n`);
+writeFileSync(join(work, 'meta.json'), JSON.stringify({
+  startedAt: new Date().toISOString(), model: values.model, ref: values.ref,
+  nodumVersion: JSON.parse(readFileSync(join(REPO, 'packages/mcp/package.json'), 'utf-8')).version,
+}));
 for (let rep = 0; rep < Number(values.runs); rep++) {
   for (const [i, task] of tasks.entries()) {
     // Alternate which arm goes first, so neither always benefits from a warm prompt cache.
@@ -143,4 +170,6 @@ for (let rep = 0; rep < Number(values.runs); rep++) {
   }
 }
 function wall(ms: number): string { return `${Math.round(ms / 1000)}s`; }
-console.log('\n' + summarize(results));
+const summary = summarize(results);
+writeFileSync(join(work, 'summary.md'), summary + '\n');
+console.log('\n' + summary);

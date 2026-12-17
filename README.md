@@ -397,7 +397,7 @@ for details.
 [spec 083](./docs/development/completed/083-value-ab-benchmark/spec.md) for the method, results and
 limits.
 
-An older suite measures a small fixture project on a nightly schedule
+An older suite measures a small fixture project, only when started by hand
 (`.github/workflows/benchmark-accuracy.yml`). It needs an API key that has not been set up, so it
 has produced no results, and it does not gate merges. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
 than numbers with confidence intervals behind them; the trustworthy, up-to-date signal is the
@@ -466,9 +466,9 @@ npm install -g .
 
 ## Roadmap
 
-86 specs shipped so far, each with real end-to-end verification against synced projects — see
+88 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
-**v2.19.0** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
+**v2.19.1** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 
 ### ✅ TypeScript import links, Dart/Flutter, `metrics --share` (shipped as v2.19.0, specs `080`, `083`–`085`)
 - **085 — TypeScript import links**: projects importing `foo.ts` as `./foo.js` had no import links, so
@@ -687,6 +687,7 @@ See [ROADMAP.md](./docs/development/ROADMAP.md) for the full plan and the reason
 - **[Quick Start](./docs/guides/QUICKSTART.md)** — 5-minute setup
 - **[Setup Guide](./docs/guides/SETUP-GUIDE.md)** — Complete integration walkthrough
 - **[Running Nodum](./docs/guides/RUN.md)** — CLI commands and usage
+- **[Is nodum worth it on your repo?](./docs/guides/COMPARE.md)** — Compare Claude Code with and without nodum
 
 **Architecture:**
 - **[MCP Integration](./docs/architecture/MCP.md)** — MCP architecture and API
@@ -721,7 +722,7 @@ A: TypeScript, Python, Java, JavaScript, Swift, Objective-C, Go, Kotlin, and Dar
 parsing (TypeScript via the compiler API, the rest via tree-sitter).
 
 **Q: Is this production-ready?**
-A: Yes — v2.19.0 is stable and in active use. Roadmap is public, contributions welcome.
+A: Yes — v2.19.1 is stable and in active use. Roadmap is public, contributions welcome.
 
 **Q: Can I self-host the MCP server?**
 A: Not yet — local only for now. Self-hosting isn't on the near-term roadmap; the MCP server is designed to run alongside your own Claude Code session, not as a shared service.
@@ -773,4 +774,4 @@ Inspired by the need for Claude to understand entire codebases without constant 
 
 **[Get Started Now →](./docs/guides/SETUP-GUIDE.md)**
 
-**Version 2.19.0** · MIT License · No cloud, no subscriptions, no BS.
+**Version 2.19.1** · MIT License · No cloud, no subscriptions, no BS.

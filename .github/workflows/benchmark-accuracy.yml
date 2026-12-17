@@ -1,34 +1,16 @@
 name: Benchmark Accuracy
 
-# Calls the real Anthropic API (harness.ts / v2-comparison.ts) — never runs
-# on pull_request. Manual dispatch for on-demand runs, plus a nightly
-# schedule so drift is caught without needing a human to remember to run it.
+# Manual only. Calls the real Anthropic API (harness.ts / v2-comparison.ts) and
+# needs an ANTHROPIC_API_KEY secret. The nightly schedule was removed: it never
+# had a key, and its design can't show whether nodum helps (see spec 083). Use
+# `npm run compare` for that.
 on:
   workflow_dispatch: {}
-  schedule:
-    - cron: '0 6 * * *' # 06:00 UTC daily
 
 permissions:
   contents: read
 
 jobs:
-  # GitHub disables scheduled workflows in a public repo after 60 days without
-  # repository activity. Re-enabling an already-enabled workflow is a no-op
-  # apart from restarting that countdown, so each nightly run renews the next
-  # one, with no dummy commits. Deliberately independent of `accuracy`
-  # (no `needs`): a failing benchmark must not let the schedule lapse.
-  # ci.yml and release.yml are event-driven, so the 60-day rule never applies
-  # to them; any other scheduled workflow added later needs its own call here.
-  keepalive:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Restart the 60-day inactivity countdown
-        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/benchmark-accuracy.yml/enable"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   accuracy:
     runs-on: ubuntu-latest
     steps:

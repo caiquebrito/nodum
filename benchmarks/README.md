@@ -90,7 +90,7 @@ API routes, data models) used as a small, reproducible fixture.
 - `datasets/schema.ts` — TypeScript interfaces
 
 `benchmarks/` is a workspace in the root `package.json` and runs in CI via
-`.github/workflows/benchmark-accuracy.yml` (spec 028) — it runs nightly, needs an
+`.github/workflows/benchmark-accuracy.yml` (spec 028) — it only runs when started by hand, needs an
 `ANTHROPIC_API_KEY` secret that has not been set up, and does not gate merges or releases.
 
 ## With/without comparison
@@ -99,8 +99,10 @@ API routes, data models) used as a small, reproducible fixture.
 login and counts against its usage. Run `npm run build` first, then from the repo root:
 
 ```bash
-npx tsx benchmarks/ab/run.ts --work /tmp/nodum-ab --runs 2
+npm run compare
 ```
+
+`npm run compare:report` turns saved results into a page with charts. To run it on your own repo, see [`docs/guides/COMPARE.md`](../docs/guides/COMPARE.md).
 
 ## Requirements
 
