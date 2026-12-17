@@ -47,7 +47,7 @@ Don't guess — four real, already-built ways to check, cheapest first:
    this speculatively; it's gated to `.github/workflows/benchmark-accuracy.yml`'s nightly/manual
    schedule for a reason (real spend).
 
-4. **Does nodum help at all?** `npm run compare` runs the same tasks in
+4. **Does nodum help at all?** `npm run compare` (charts: `npm run compare:report`) runs the same tasks in
    Claude Code with and without nodum (spec 083). It spends the user's own plan usage, so ask first.
 
 **Rule:** a change to ranking/retrieval logic doesn't ship without a before/after from #1 in its
@@ -57,7 +57,7 @@ before/after.
 ### Current plan
 
 Current published release: **v2.19.1** (all five lockstep packages — `core`, `cli`, `mcp`,
-`query`, `server`). 87 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
+`query`, `server`). 88 specs shipped, in `docs/development/completed/`. The LSP arc (071-074),
 the Kotlin `expect`/`actual` arc (055/075-077), `packages/server` auth (078), cross-language
 duplication research (079), the `nodum-query` install fix (081), and the local decision log (082)
 are all closed — see `docs/development/ROADMAP.md`'s "✅ Shipped" section for the full account.

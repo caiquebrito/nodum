@@ -153,6 +153,10 @@ if (values.check) {
   process.exit(0);
 }
 console.log(`Results: ${work}\n`);
+writeFileSync(join(work, 'meta.json'), JSON.stringify({
+  startedAt: new Date().toISOString(), model: values.model, ref: values.ref,
+  nodumVersion: JSON.parse(readFileSync(join(REPO, 'packages/mcp/package.json'), 'utf-8')).version,
+}));
 for (let rep = 0; rep < Number(values.runs); rep++) {
   for (const [i, task] of tasks.entries()) {
     // Alternate which arm goes first, so neither always benefits from a warm prompt cache.
