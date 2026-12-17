@@ -1,5 +1,11 @@
 # @caiquebrito/nodum-core
 
+## 2.19.2
+
+### Patch Changes
+
+- c1fac15: Internal cleanup of a code comment and test, with no change in behavior. First release from the recreated GitHub repository.
+
 ## 2.19.1
 
 ### Patch Changes
