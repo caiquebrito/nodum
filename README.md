@@ -466,7 +466,7 @@ npm install -g .
 
 ## Roadmap
 
-87 specs shipped so far, each with real end-to-end verification against synced projects — see
+88 specs shipped so far, each with real end-to-end verification against synced projects — see
 [`docs/development/completed/`](./docs/development/completed/). Current published version is
 **v2.19.1** across the five lockstep packages (`core`, `cli`, `mcp`, `query`, `server`).
 

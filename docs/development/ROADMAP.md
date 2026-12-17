@@ -1,6 +1,6 @@
 # Nodum Roadmap
 
-**Last updated:** 2026-12-16 · **Current release:** v2.19.1 (all five packages, lockstep — a patch that moved releases to npm trusted publishing, no code changes; at v2.19.0, specs 080, 084 and 085; spec 083 is a benchmark with no npm-publish impact; at v2.18.0, spec 082's local decision log published as a minor bump across all five (`core`, `cli`, `mcp`, `query`, `server`); spec 078's `packages/server`/`packages/cli` token-auth fix published as a patch in the same cut; specs 062-071 published at v2.17.1, spec 075's `@caiquebrito/nodum-core` fix published at v2.17.2, spec 076's top-level-property fix and spec 081's `nodum-query` publish fix both published at v2.17.3; specs 072-073 published too as part of the v2.17.2 cut — private/unpublished `packages/lsp` + `packages/vscode-extension` workspaces, no npm-publish impact of their own; spec 074 closed via a documented deferral, no code; spec 077 closed via a documented re-verification, no code; spec 079 closed via a real calibration finding it not viable at a usable threshold, no code) · **Specs shipped:** 87 (`docs/development/completed/`) · **Specs fully designed, not yet started:** none
+**Last updated:** 2026-12-16 · **Current release:** v2.19.1 (all five packages, lockstep — a patch that moved releases to npm trusted publishing, no code changes; at v2.19.0, specs 080, 084 and 085; spec 083 is a benchmark with no npm-publish impact; at v2.18.0, spec 082's local decision log published as a minor bump across all five (`core`, `cli`, `mcp`, `query`, `server`); spec 078's `packages/server`/`packages/cli` token-auth fix published as a patch in the same cut; specs 062-071 published at v2.17.1, spec 075's `@caiquebrito/nodum-core` fix published at v2.17.2, spec 076's top-level-property fix and spec 081's `nodum-query` publish fix both published at v2.17.3; specs 072-073 published too as part of the v2.17.2 cut — private/unpublished `packages/lsp` + `packages/vscode-extension` workspaces, no npm-publish impact of their own; spec 074 closed via a documented deferral, no code; spec 077 closed via a documented re-verification, no code; spec 079 closed via a real calibration finding it not viable at a usable threshold, no code) · **Specs shipped:** 88 (`docs/development/completed/`) · **Specs fully designed, not yet started:** none
 
 This roadmap tracks real shipped state, not aspiration. Every "✅ Shipped" release below has a
 matching set of specs under [`docs/development/completed/`](./completed/), each with its own
@@ -582,7 +582,8 @@ The first direct test of whether nodum helps Claude Code. The pilot found no mea
 20 of 20 answers correct, equal cost, and nodum used in 2 of 10 runs. It also led to
 spec 085, which found that import links were missing at the time; the full comparison needs
 repeating on the fixed version, then on larger repos and harder tasks. Spec `086` lets it run on any
-repo (`npm run compare`, see `docs/guides/COMPARE.md`).
+repo (`npm run compare`, see `docs/guides/COMPARE.md`), and spec `087` charts the results
+(`npm run compare:report`).
 
 ### `nodum metrics --share` — shipped as real npm v2.19.0 (spec `084`)
 Prints a usage summary people can read and choose to post in a GitHub issue. Nodum sends nothing,

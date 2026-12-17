@@ -69,6 +69,15 @@ changed. If a login or usage limit stops it, the finished runs are kept, but a n
 
 ## 5. Read the result
 
+```bash
+npm run compare:report
+```
+
+This builds one page, `~/nodum-comparisons/report.html`, with charts for every project you compared and
+a plain answer for each: better, worse, no clear difference, or not enough data yet. Build it again
+after each comparison to see the change over time. It's free: it only reads saved results. A verdict
+needs 5 tasks and 10 runs per side, and uses only results from your latest nodum version and model.
+
 Each comparison gets its own dated folder in `~/nodum-comparisons/<repo>/`, with `summary.md`,
 `results.jsonl` and the full transcripts. These contain your code, so don't post them publicly.
 
@@ -76,9 +85,10 @@ Each comparison gets its own dated folder in `~/nodum-comparisons/<repo>/`, with
 - **Input tokens, cost, seconds**: lower with nodum is better, but only if the score didn't drop.
 - **"Runs with nodum available that used it"**: if this is low, differences are mostly chance.
 
-Claude varies from run to run, so treat small differences as a tie. A rule you could use, decided
-**before** looking at the numbers: keep nodum if, on two different repos, the score is at least as
-good and the cost is at least 15% lower, or the score is clearly better at a similar cost.
+Claude varies from run to run, so treat small differences as a tie. The page
+says "better" only if the score is at least as good and the cost at least 15% lower on most tasks, or
+the score is at least 0.05 higher at a similar cost, and only if Claude used nodum in at least half the
+runs. Look for that on two different repos before deciding.
 
 ## Limits
 

@@ -18,6 +18,7 @@
     "dev": "npm run dev --workspaces",
     "test": "npm run test --workspaces",
     "compare": "tsx benchmarks/ab/run.ts",
+    "compare:report": "tsx benchmarks/ab/report.ts",
     "lint": "eslint packages --ext .ts",
     "clean": "rm -rf packages/*/dist && rm -rf dist",
     "prepare": "npm run build",

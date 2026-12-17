@@ -102,7 +102,7 @@ login and counts against its usage. Run `npm run build` first, then from the rep
 npm run compare
 ```
 
-To run it on your own repo, see [`docs/guides/COMPARE.md`](../docs/guides/COMPARE.md).
+`npm run compare:report` turns saved results into a page with charts. To run it on your own repo, see [`docs/guides/COMPARE.md`](../docs/guides/COMPARE.md).
 
 ## Requirements
 
