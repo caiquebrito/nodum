@@ -90,7 +90,7 @@ API routes, data models) used as a small, reproducible fixture.
 - `datasets/schema.ts` — TypeScript interfaces
 
 `benchmarks/` is a workspace in the root `package.json` and runs in CI via
-`.github/workflows/benchmark-accuracy.yml` (spec 028) — it runs nightly, needs an
+`.github/workflows/benchmark-accuracy.yml` (spec 028) — it only runs when started by hand, needs an
 `ANTHROPIC_API_KEY` secret that has not been set up, and does not gate merges or releases.
 
 ## With/without comparison

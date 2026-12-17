@@ -40,12 +40,12 @@ Don't guess — four real, already-built ways to check, cheapest first:
 2. **Real session telemetry:** `nodum metrics [projectPath]` reads
    `~/.nodum/<project>/logs/metrics.jsonl` and reports per-tool call counts, latency percentiles,
    cache-hit rate, and truncation rate from actual usage.
-3. **End-to-end LLM-facing, costs real API budget, nightly-only:** `benchmarks/harness.ts` (via
+3. **Older end-to-end benchmark, costs real API budget, manual only:** `benchmarks/harness.ts` (via
    `cd benchmarks && npm run run:sample`, needs `ANTHROPIC_API_KEY`) computes
-   `tokensPerCorrectAnswer` — the project's north-star metric — and stores it per-release under
+   `tokensPerCorrectAnswer` — the project's original north-star metric — and stores it per-release under
    `benchmarks/baselines/<version>.json` so each run diffs against the prior release. Don't run
-   this speculatively; it's gated to `.github/workflows/benchmark-accuracy.yml`'s nightly/manual
-   schedule for a reason (real spend).
+   this speculatively; `.github/workflows/benchmark-accuracy.yml` only runs when started by hand, and
+   its results can't show whether nodum helps (spec 083). Use number 4 for that.
 
 4. **Does nodum help at all?** `npm run compare` (charts: `npm run compare:report`) runs the same tasks in
    Claude Code with and without nodum (spec 083). It spends the user's own plan usage, so ask first.

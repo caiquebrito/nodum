@@ -397,7 +397,7 @@ for details.
 [spec 083](./docs/development/completed/083-value-ab-benchmark/spec.md) for the method, results and
 limits.
 
-An older suite measures a small fixture project on a nightly schedule
+An older suite measures a small fixture project, only when started by hand
 (`.github/workflows/benchmark-accuracy.yml`). It needs an API key that has not been set up, so it
 has produced no results, and it does not gate merges. Its original v2.0 figures (~83%/68%/20%/90%) were the initial design targets rather
 than numbers with confidence intervals behind them; the trustworthy, up-to-date signal is the
